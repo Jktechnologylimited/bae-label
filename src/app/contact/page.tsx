@@ -1,3 +1,4 @@
+import { SEO_PAGES } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { Headphones, Mail, MapPin, Phone, Send, ArrowRight, LucideIcon } from "lucide-react";
@@ -8,8 +9,7 @@ import ContactForm from "./ContactForm";
 import { CONTACT_EMAIL, PRESS_EMAIL, SUBMISSIONS_EMAIL, published } from "@/lib/contact";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact Us",
-  description: "Get in touch with the BAE team \u2014 questions, collaborations, partnerships and more.",
+  ...SEO_PAGES.contact,
   path: "/contact",
 });
 

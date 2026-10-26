@@ -1,11 +1,11 @@
+import { SEO_PAGES } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import EventsClient from "./EventsClient";
 import { listEvents } from "@/lib/db/events";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Events",
-  description: "Upcoming and past BAE live shows, tours and showcases.",
+  ...SEO_PAGES.events,
   path: "/events",
 });
 

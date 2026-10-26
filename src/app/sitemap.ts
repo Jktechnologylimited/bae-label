@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/siteOrigin";
 import type { MetadataRoute } from "next";
 
 /**
@@ -22,12 +23,10 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000").replace(/\/+$/, "");
-  const lastModified = new Date();
+  const base = siteOrigin();
 
   return ROUTES.map((route) => ({
     url: `${base}${route.path === "/" ? "" : route.path}`,
-    lastModified,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));

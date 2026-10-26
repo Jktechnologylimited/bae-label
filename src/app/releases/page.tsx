@@ -1,11 +1,11 @@
+import { SEO_PAGES } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import ReleasesClient from "./ReleasesClient";
 import { listReleases } from "@/lib/db/releases";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Releases",
-  description: "Explore albums, EPs and singles from BigDripUniverse, AG20 and ElmayanaConcept.",
+  ...SEO_PAGES.releases,
   path: "/releases",
 });
 

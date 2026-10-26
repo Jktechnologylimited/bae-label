@@ -1,3 +1,4 @@
+import { SEO_PAGES } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -11,8 +12,7 @@ import { LABEL_CLASSES } from "@/lib/labelStyle";
 import clsx from "clsx";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About",
-  description: "BAE is a movement built on culture, creativity and community \u2014 three labels, one vision.",
+  ...SEO_PAGES.about,
   path: "/about",
 });
 

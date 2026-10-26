@@ -1,3 +1,4 @@
+import { SEO_PAGES } from "@/lib/seoPages";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
@@ -10,8 +11,7 @@ import Accordion from "@/components/ui/Accordion";
 import { listEvents } from "@/lib/db/events";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Get Tickets",
-  description: "Secure tickets to upcoming BAE shows and label showcases.",
+  ...SEO_PAGES.tickets,
   path: "/tickets",
 });
 

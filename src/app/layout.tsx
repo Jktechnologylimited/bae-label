@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteOrigin } from "@/lib/siteOrigin";
 import localFont from "next/font/local";
 import "./globals.css";
 import Header from "@/components/layout/Header";
@@ -36,9 +37,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   // Resolved from the environment rather than hardcoded, so og:image and
   // canonical URLs are absolute and correct on whatever domain this runs on.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000"),
+  metadataBase: new URL(siteOrigin()),
   title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    default: `${SITE_NAME} — Music, Artists & Live Shows`,
     template: `%s — ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: `${SITE_NAME} — Music, Artists & Live Shows`,
     description: DEFAULT_DESCRIPTION,
     url: "/",
     locale: "en_NG",
@@ -70,9 +71,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: `${SITE_NAME} — Music, Artists & Live Shows`,
     description: DEFAULT_DESCRIPTION,
-    images: [OG_IMAGE],
+    images: [{ url: OG_IMAGE, alt: `${SITE_NAME} — ${SITE_TAGLINE}` }],
   },
   robots: {
     index: true,
@@ -91,13 +92,12 @@ export const metadata: Metadata = {
  */
 const organisationJsonLd = {
   "@context": "https://schema.org",
-  "@type": "MusicGroup",
+  "@type": "Organization",
   name: SITE_NAME,
-  alternateName: SITE_TAGLINE,
+  slogan: SITE_TAGLINE,
   description: DEFAULT_DESCRIPTION,
-  url: process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000",
-  logo: `${process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000"}/og.png`,
-  memberOf: [
+  url: siteOrigin(),
+  member: [
     { "@type": "Organization", name: "BigDripUniverse" },
     { "@type": "Organization", name: "AG20" },
     { "@type": "Organization", name: "ElmayanaConcept" },
@@ -119,7 +119,7 @@ export default async function RootLayout({
         <script
           type="application/ld+json"
           // Structured data is a static object literal, not user input.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationJsonLd).replace(/</g, "\\u003c") }}
         />
         <Header user={safeUser} />
         <main className="flex-1">{children}</main>

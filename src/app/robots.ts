@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/siteOrigin";
 import type { MetadataRoute } from "next";
 
 /**
@@ -5,7 +6,7 @@ import type { MetadataRoute } from "next";
  * account pages and anything ticket-bearing is not.
  */
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+  const base = siteOrigin();
 
   return {
     rules: [

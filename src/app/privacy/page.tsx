@@ -1,12 +1,14 @@
+import { SEO_PAGES } from "@/lib/seoPages";
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import LegalLayout, { LegalSection } from "@/components/legal/LegalLayout";
 import { PRIVACY_EMAIL, emailOrForm } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How BAE collects, uses, shares and protects your information.",
-};
+export const metadata: Metadata = pageMetadata({
+  ...SEO_PAGES.privacy,
+  path: "/privacy",
+});
 
 const sections: LegalSection[] = [
   {

@@ -1,3 +1,4 @@
+import { SEO_PAGES } from "@/lib/seoPages";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
@@ -8,8 +9,7 @@ import LabelStrip from "@/components/sections/LabelStrip";
 import { listArtists } from "@/lib/db/artists";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Artists",
-  description: "Meet the artists of BigDripUniverse, AG20 and ElmayanaConcept.",
+  ...SEO_PAGES.artists,
   path: "/artists",
 });
 

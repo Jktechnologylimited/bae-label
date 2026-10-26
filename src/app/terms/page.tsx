@@ -1,12 +1,14 @@
+import { SEO_PAGES } from "@/lib/seoPages";
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { FileCheck2 } from "lucide-react";
 import LegalLayout, { LegalSection } from "@/components/legal/LegalLayout";
 import { CONTACT_EMAIL, emailOrForm } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description: "The terms that govern your use of bae.band and related services.",
-};
+export const metadata: Metadata = pageMetadata({
+  ...SEO_PAGES.terms,
+  path: "/terms",
+});
 
 const sections: LegalSection[] = [
   {

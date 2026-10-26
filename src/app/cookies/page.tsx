@@ -1,12 +1,14 @@
+import { SEO_PAGES } from "@/lib/seoPages";
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Cookie } from "lucide-react";
 import LegalLayout, { LegalSection } from "@/components/legal/LegalLayout";
 import { PRIVACY_EMAIL, emailOrForm } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: "Cookie Policy",
-  description: "How BAE uses cookies and similar technologies on bae.band.",
-};
+export const metadata: Metadata = pageMetadata({
+  ...SEO_PAGES.cookies,
+  path: "/cookies",
+});
 
 const COOKIE_TYPES = [
   { type: "Essential Cookies", purpose: "Necessary for the website to function and cannot be switched off.", examples: "Session management, security, accessibility", duration: "Session" },
