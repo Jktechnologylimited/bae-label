@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { configuredSiteOrigin } from "./siteOrigin";
 
 /**
  * The public origin used to build absolute links that leave the server:
@@ -6,17 +7,17 @@ import { headers } from "next/headers";
  * password-reset links.
  *
  * Order of preference:
- *   1. NEXT_PUBLIC_SITE_URL (required in production — see .env.example)
+ *   1. NEXT_PUBLIC_SITE_URL or the Vercel deployment origin
  *   2. the origin of the request being handled, when there is one
  *   3. http://localhost:3000 outside production
  *
- * In production with the variable unset and no request context (the Paystack
+ * In production with no configured origin and no request context (the Paystack
  * webhook, for example), this throws instead of quietly producing
  * `http://localhost:3000/...` links that the buyer and door staff cannot use.
  */
 export async function siteBaseUrl(): Promise<string> {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
+  const configured = configuredSiteOrigin();
+  if (configured) return configured;
 
   if (process.env.NODE_ENV !== "production") {
     return (await requestOrigin()) ?? "http://localhost:3000";

@@ -446,11 +446,11 @@ without also being able to edit events/pricing, that'd be a good next role to ad
   no database or credentials, and contain only editorial copy. Both Open Graph and Twitter include image alt text.
 - Favicons are `src/app/icon.png` (512×512) and `src/app/apple-icon.png` (180×180); Next serves them and injects the
   `<link>` tags automatically.
-- `src/app/robots.ts` and `src/app/sitemap.ts` are generated from `NEXT_PUBLIC_SITE_URL`, so **the URLs inside them
-  require that variable to be set to your real domain**. `src/lib/siteOrigin.ts` validates the origin and fails
-  production builds when it is missing; localhost is only an automatic fallback in development. Configure the
-  public HTTPS origin (without a path, query or fragment) before building and deploying. The sitemap omits
-  `lastModified` until reliable content modification dates are available.
+- Metadata, robots, the sitemap and outgoing links use `NEXT_PUBLIC_SITE_URL` when set. Use a public HTTPS
+  origin without a path, query or fragment to select a specific domain. On Vercel, enable system environment
+  variables to use the project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`) for Production and
+  the deployment domain (`VERCEL_URL`) for Preview. Production builds on other hosts require an explicit
+  origin. The sitemap omits `lastModified` until reliable content modification dates are available.
 - Admin, account, auth, verification and ticket pages are all `noindex` and disallowed in `robots.txt`. Ticket URLs
   are bearer credentials, so `/ticket/*` is excluded in both places.
 - Structured data (JSON-LD) describes BAE as an `Organization` with the three labels as members, and uses
