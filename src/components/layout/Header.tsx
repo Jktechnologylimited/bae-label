@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, Search, ChevronDown, User } from "lucide-react";
+import { Menu, X, Search, ChevronDown, Star, TreePine, User } from "lucide-react";
 import clsx from "clsx";
 import AnnouncementBar from "./AnnouncementBar";
 import BaeMark from "@/components/brand/BaeMark";
@@ -60,10 +60,14 @@ export default function Header({ user }: { user: SafeUser | null }) {
                 Three Labels. One Vision.
               </p>
             </div>
+            <span aria-hidden="true" className="relative flex h-7 w-5 shrink-0 items-end justify-center">
+              <Star className="absolute top-0 size-2.5 fill-current text-gold" />
+              <TreePine className="size-5 fill-current text-[#72a782]" />
+            </span>
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-7 xl:flex">
+          <nav className="hidden items-center gap-4 xl:flex 2xl:gap-7">
             {NAV_LINKS.map((link) => {
               const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
               return (
@@ -182,9 +186,11 @@ export default function Header({ user }: { user: SafeUser | null }) {
               </AnimatePresence>
             </div>
 
-            <Button href="/tickets" variant="gold" icon="ticket" className="ml-2 hidden sm:inline-flex">
-              Get Tickets
-            </Button>
+            <div className="ml-2 hidden sm:block">
+              <Button href="/tickets" variant="gold" icon="ticket">
+                Get Tickets
+              </Button>
+            </div>
 
             <Link
               href={user ? (user.role === "admin" ? "/admin" : "/account") : "/login"}
