@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, Search, ChevronDown, Star, TreePine, User } from "lucide-react";
+import { Menu, X, Search, ChevronDown, User } from "lucide-react";
 import clsx from "clsx";
 import AnnouncementBar from "./AnnouncementBar";
 import BaeMark from "@/components/brand/BaeMark";
+import ChristmasTree from "@/components/brand/ChristmasTree";
 import Button from "@/components/ui/Button";
 import { NAV_LINKS } from "@/lib/nav";
 import { LABELS } from "@/lib/data";
@@ -60,10 +61,7 @@ export default function Header({ user }: { user: SafeUser | null }) {
                 Three Labels. One Vision.
               </p>
             </div>
-            <span aria-hidden="true" className="relative flex h-7 w-5 shrink-0 items-end justify-center">
-              <Star className="absolute top-0 size-2.5 fill-current text-gold" />
-              <TreePine className="size-5 fill-current text-[#72a782]" />
-            </span>
+            <ChristmasTree />
           </Link>
 
           {/* Desktop nav */}

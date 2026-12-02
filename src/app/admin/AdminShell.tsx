@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import BaeMark from "@/components/brand/BaeMark";
+import ChristmasTree from "@/components/brand/ChristmasTree";
 import LogoutButton from "@/components/auth/LogoutButton";
 
 const NAV = [
@@ -99,6 +100,7 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
         <div className="flex items-center gap-2 border-b border-line px-5 py-5">
           <BaeMark size={30} className="text-paper" />
           <p className="font-display text-sm font-black uppercase leading-none">BAE Admin</p>
+          <ChristmasTree />
         </div>
         <NavLinks pathname={pathname} />
         <SidebarFooter userEmail={userEmail} />
@@ -126,6 +128,7 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
                 <div className="flex items-center gap-2">
                   <BaeMark size={28} className="text-paper" />
                   <p className="font-display text-sm font-black uppercase leading-none">BAE Admin</p>
+                  <ChristmasTree />
                 </div>
                 <button
                   onClick={() => setDrawerOpen(false)}
@@ -157,6 +160,7 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
           <div className="flex items-center gap-2">
             <BaeMark size={24} className="text-paper" />
             <p className="font-display text-sm font-black uppercase leading-none">BAE Admin</p>
+            <ChristmasTree />
           </div>
         </div>
 
