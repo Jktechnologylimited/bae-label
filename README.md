@@ -110,7 +110,7 @@ src/
     api/
       auth/                      signup, login, logout, change-password
       admin/                     events CRUD, ticket void, user role — all admin-gated
-      newsletter/route.ts        POST { email } → Resend
+      newsletter/route.ts        POST { email } → Postgres, optional Resend notification
       contact/route.ts           POST { name, email, subject, message } → Resend
       checkout/route.ts          POST — prices an order server-side, starts a Paystack transaction,
                                   finds-or-creates the buyer's account
@@ -233,22 +233,20 @@ account) → confirm a `User` record was created in `.data/users.json` with a `g
 
 ## Connecting Resend
 
-The newsletter signup (in the footer and a few CTA bands) and the contact form on `/contact` both POST to local API
-routes (`/api/newsletter`, `/api/contact`) that are already wired for [Resend](https://resend.com):
+The contact form on `/contact` uses [Resend](https://resend.com) to deliver messages. Newsletter signups are saved
+in Postgres in `newsletter_subscribers` and optionally send an inbox notification through Resend.
 
 1. Create a Resend account and verify a sending domain.
-2. Copy `.env.example` to `.env.local` and fill in:
+2. Set these environment variables in your deployment and in `.env.local` for local testing.
    - `RESEND_API_KEY`
    - `RESEND_FROM` — must be on your verified domain
    - `RESEND_NOTIFY_TO` — inbox that receives signups/messages
-3. Without an API key set, both routes still return success and just `console.log` the payload — so the UI is fully
-   testable before the backend is live.
-4. Where the code says `// TODO`, that's where you'd persist newsletter subscribers to a real mailing list
-   (Resend Audiences, a CRM, etc.) instead of only emailing a notification.
+
+Without an API key, the contact form reports that it is unavailable and newsletter signups still save to Postgres.
 
 ## Database
 
-Every real content type (events, artists, releases, news, users, orders, tickets, settings, password reset tokens)
+Every real content type (events, artists, releases, news, users, orders, tickets, settings, password reset tokens, newsletter subscribers)
 is stored in Postgres — see `src/lib/db/pg.ts` for the connection and schema, and `src/lib/db/*.ts` /
 `src/lib/ticketing/store.ts` for the per-table modules built on it. There's no file-based fallback: `DATABASE_URL`
 is required to run the app at all, locally or in production.
@@ -324,12 +322,14 @@ is active.
 
 ## Streaming links
 
-Each release in `/admin/releases` has a "Streaming Links" section — pick a platform (Spotify, Apple Music, YouTube
-Music, Audiomack, Boomplay, SoundCloud) and paste the song's URL, add as many as apply. These show up as small
-branded icon links on release cards across the site, and as full labeled buttons on the "Featured Release"
-spotlight on `/releases` (replacing the generic "Listen Now" button once at least one link is set). Icons and
-brand colors live in `src/components/brand/StreamingIcon.tsx` — add a new platform there and to the
-`StreamingPlatform` type in `src/lib/types.ts` if you need one not already listed.
+Each release in `/admin/releases` has a **Streaming Links** section. Paste one direct track or album URL per
+platform and use **Preview** to confirm that it opens the intended release. Choose **YouTube** for a direct video
+and **YouTube Music** for a link shared by YouTube Music. The app displays saved links in the release catalog and
+featured spotlight. Audio links and YouTube videos also appear in their respective sections on `/media`.
+
+To show official profiles in the site's social links, set the applicable build-time variables to their public
+HTTPS URLs: `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_X_URL`, `NEXT_PUBLIC_YOUTUBE_URL`,
+`NEXT_PUBLIC_TIKTOK_URL`, and `NEXT_PUBLIC_SPOTIFY_URL`.
 
 ## WhatsApp chat widget
 

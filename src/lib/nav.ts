@@ -9,13 +9,25 @@ export const NAV_LINKS = [
   { label: "About", href: "/about" },
 ];
 
-export const SOCIAL_LINKS = [
-  { label: "Instagram", href: "https://instagram.com", icon: "instagram" },
-  { label: "X", href: "https://x.com", icon: "x" },
-  { label: "YouTube", href: "https://youtube.com", icon: "youtube" },
-  { label: "TikTok", href: "https://tiktok.com", icon: "tiktok" },
-  { label: "Spotify", href: "https://spotify.com", icon: "spotify" },
-] as const;
+const socialProfiles = [
+  { label: "Instagram", icon: "instagram", href: process.env.NEXT_PUBLIC_INSTAGRAM_URL, host: "instagram.com", path: /^\/[\w.]+\/?$/ },
+  { label: "X", icon: "x", href: process.env.NEXT_PUBLIC_X_URL, host: "x.com", path: /^\/\w+\/?$/ },
+  { label: "YouTube", icon: "youtube", href: process.env.NEXT_PUBLIC_YOUTUBE_URL, host: "youtube.com", path: /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)\/?$/ },
+  { label: "TikTok", icon: "tiktok", href: process.env.NEXT_PUBLIC_TIKTOK_URL, host: "tiktok.com", path: /^\/@[\w.]+\/?$/ },
+  { label: "Spotify", icon: "spotify", href: process.env.NEXT_PUBLIC_SPOTIFY_URL, host: "open.spotify.com", path: /^\/(?:intl-[\w-]+\/)?(?:artist|user|playlist)\/[^/]+\/?$/ },
+];
+
+export const SOCIAL_LINKS = socialProfiles.flatMap(({ label, icon, href, host, path }) => {
+  if (!href) return [];
+  try {
+    const url = new URL(href.trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.port ||
+        url.hostname.replace(/^www\./, "") !== host || !path.test(url.pathname)) return [];
+    return [{ label, icon, href: url.href }];
+  } catch {
+    return [];
+  }
+});
 
 export const FOOTER_COLUMNS = [
   {

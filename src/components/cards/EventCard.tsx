@@ -5,14 +5,31 @@ import Placeholder from "@/components/ui/Placeholder";
 import { BaeEvent } from "@/lib/types";
 import { LABEL_CLASSES, LABEL_SHORT } from "@/lib/labelStyle";
 
-export default function EventCard({ event, light = false }: { event: BaeEvent; light?: boolean }) {
+export default function EventCard({
+  event,
+  light = false,
+  onSelect,
+  selected = false,
+}: {
+  event: BaeEvent;
+  light?: boolean;
+  onSelect?: () => void;
+  selected?: boolean;
+}) {
   const primary = event.labels[0];
   const cls = LABEL_CLASSES[primary];
+  const actionClass = clsx(
+    "flex w-full items-center justify-center border py-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors",
+    cls.border,
+    cls.text,
+    "hover:bg-white/5"
+  );
 
   return (
     <div
       className={clsx(
-        "group flex flex-col overflow-hidden border transition-colors",
+        "group relative flex flex-col overflow-hidden border transition-colors",
+        selected && "ring-2 ring-ink ring-offset-2",
         light ? "border-black/10 bg-white hover:border-black/30" : "border-line bg-ink-soft hover:border-line"
       )}
     >
@@ -44,16 +61,18 @@ export default function EventCard({ event, light = false }: { event: BaeEvent; l
           ))}
         </div>
         <div className="mt-5 pt-0">
-          {event.status === "upcoming" ? (
-            <Link
-              href={`/tickets?event=${event.id}`}
-              className={clsx(
-                "flex w-full items-center justify-center border py-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors",
-                cls.border,
-                cls.text,
-                "hover:bg-white/5"
-              )}
+          {onSelect ? (
+            <button
+              type="button"
+              onClick={onSelect}
+              aria-label={`Select ${event.name}`}
+              aria-pressed={selected}
+              className={clsx(actionClass, "before:absolute before:inset-0")}
             >
+              {selected ? "Selected" : "Select Event"}
+            </button>
+          ) : event.status === "upcoming" ? (
+            <Link href={`/tickets?event=${event.id}`} className={actionClass}>
               Get Tickets
             </Link>
           ) : (

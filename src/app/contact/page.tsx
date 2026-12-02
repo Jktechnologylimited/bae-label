@@ -1,7 +1,7 @@
 import { SEO_PAGES } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { Headphones, Mail, MapPin, Phone, Send, ArrowRight, LucideIcon } from "lucide-react";
+import { Headphones, Mail, Send } from "lucide-react";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import Accordion from "@/components/ui/Accordion";
 import Placeholder from "@/components/ui/Placeholder";
@@ -13,25 +13,10 @@ export const metadata: Metadata = pageMetadata({
   path: "/contact",
 });
 
-interface ReachItem {
-  icon: LucideIcon;
-  title: string;
-  lines: string[];
-  note: string;
-}
-
-// Email and press only appear when an address is actually configured — see
-// src/lib/contact.ts. Everything else (phone, address) is placeholder copy.
-const REACH: ReachItem[] = [
-  ...(published(CONTACT_EMAIL)
-    ? [{ icon: Mail, title: "Email", lines: [CONTACT_EMAIL], note: "Drop us an email anytime." }]
-    : []),
-  { icon: Phone, title: "Phone", lines: ["+1 (234) 567-8900"], note: "Mon – Fri, 9AM – 6PM (PT)" },
-  { icon: MapPin, title: "Headquarters", lines: ["BAE HQ, Los Angeles, CA", "United States"], note: "By appointment only." },
-  ...(published(PRESS_EMAIL)
-    ? [{ icon: Send, title: "Press & Media Inquiries", lines: [PRESS_EMAIL], note: "For interviews, press kits and media requests." }]
-    : []),
-];
+const REACH = [
+  { icon: Mail, title: "Email", email: CONTACT_EMAIL, note: "Drop us an email anytime." },
+  { icon: Send, title: "Press & Media Inquiries", email: PRESS_EMAIL, note: "For interviews, press kits and media requests." },
+].filter((item) => published(item.email));
 
 const FAQS = [
   {
@@ -99,49 +84,30 @@ export default function ContactPage() {
       </section>
 
       <section id="submissions" className="mx-auto max-w-[1400px] px-6 py-14 lg:px-10">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className={REACH.length ? "grid grid-cols-1 gap-8 lg:grid-cols-[1.2fr_0.8fr]" : "mx-auto max-w-3xl"}>
           <ContactForm />
 
-          <div>
-            <h2 className="font-display text-lg font-black uppercase tracking-tight text-ink">Other Ways to Reach Us</h2>
-            <div className="mt-5 space-y-3">
-              {REACH.map((r) => (
-                <div key={r.title} className="flex gap-4 border border-black/10 bg-white p-5">
-                  <span className="flex size-10 shrink-0 items-center justify-center border border-black/10 bg-paper-soft">
-                    <r.icon className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-ink">{r.title}</p>
-                    {r.lines.map((l) => (
-                      <p key={l} className="text-sm text-muted-onlight">{l}</p>
-                    ))}
-                    <p className="mt-1 text-xs text-muted-onlight">{r.note}</p>
+          {REACH.length > 0 && (
+            <div>
+              <h2 className="font-display text-lg font-black uppercase tracking-tight text-ink">Other Ways to Reach Us</h2>
+              <div className="mt-5 space-y-3">
+                {REACH.map((r) => (
+                  <div key={r.title} className="flex gap-4 border border-black/10 bg-white p-5">
+                    <span className="flex size-10 shrink-0 items-center justify-center border border-black/10 bg-paper-soft">
+                      <r.icon className="size-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-ink">{r.title}</p>
+                      <a href={`mailto:${r.email}`} className="text-sm text-muted-onlight underline underline-offset-4 hover:text-ink">
+                        {r.email}
+                      </a>
+                      <p className="mt-1 text-xs text-muted-onlight">{r.note}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1400px] px-6 pb-14 lg:px-10">
-        <div className="grid grid-cols-1 gap-6 border border-black/10 bg-white p-6 sm:grid-cols-[260px_1fr] sm:p-8">
-          <div>
-            <h3 className="font-display text-lg font-black uppercase tracking-tight text-ink">Where to Find Us</h3>
-            <p className="mt-3 text-sm text-muted-onlight">
-              BAE HQ
-              <br />
-              Los Angeles, CA
-              <br />
-              United States
-            </p>
-            <a href="#" className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink hover:text-gold">
-              Get Directions <ArrowRight className="size-3" />
-            </a>
-          </div>
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-paper-soft">
-            <Placeholder tone="ink" aspect="aspect-auto h-full" pattern="grid" icon={MapPin} />
-          </div>
+          )}
         </div>
       </section>
 

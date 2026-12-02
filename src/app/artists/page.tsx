@@ -7,6 +7,7 @@ import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import PageHero from "@/components/sections/PageHero";
 import LabelStrip from "@/components/sections/LabelStrip";
 import { listArtists } from "@/lib/db/artists";
+import { listReleases } from "@/lib/db/releases";
 
 export const metadata: Metadata = pageMetadata({
   ...SEO_PAGES.artists,
@@ -14,7 +15,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ArtistsPage() {
-  const artists = await listArtists();
+  const [artists, releases] = await Promise.all([listArtists(), listReleases()]);
+  const releaseArtists = new Set(releases.map((release) => release.artist.trim().toLowerCase()));
+  const artistsWithReleases = artists
+    .filter((artist) => releaseArtists.has(artist.name.trim().toLowerCase()))
+    .map((artist) => artist.id);
   return (
     <div className="bg-paper text-ink">
       <PageHero
@@ -26,7 +31,7 @@ export default async function ArtistsPage() {
         tone="ink"
       />
       <Suspense fallback={<CardGridSkeleton />}>
-        <ArtistsClient artists={artists} />
+        <ArtistsClient artists={artists} artistsWithReleases={artistsWithReleases} />
       </Suspense>
       <LabelStrip />
     </div>

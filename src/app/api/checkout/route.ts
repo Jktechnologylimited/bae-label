@@ -4,7 +4,7 @@ import { getEvent } from "@/lib/db/events";
 import { getUserByEmail, createUser } from "@/lib/db/users";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createOrder, generateOrderId, updateOrder } from "@/lib/ticketing/store";
-import { initializeTransaction } from "@/lib/ticketing/paystack";
+import { initializeTransaction, isDryRun } from "@/lib/ticketing/paystack";
 import { getSettings } from "@/lib/db/settings";
 import { MAX_PER_TIER, MAX_TICKETS_PER_ORDER, MAX_TIER_LINES, itemsAmountKobo } from "@/lib/ticketing/amounts";
 import { Order, OrderItem } from "@/lib/ticketing/types";
@@ -23,6 +23,10 @@ export async function POST(req: NextRequest) {
   // Public, unauthenticated, writes rows and triggers an email — worth a limit.
   const limited = enforceRateLimit(req, "checkout", 10, 10 * 60 * 1000);
   if (limited) return limited;
+
+  if (!process.env.PAYSTACK_SECRET_KEY && !isDryRun()) {
+    return NextResponse.json({ error: "Online ticket checkout is temporarily unavailable." }, { status: 503 });
+  }
 
   try {
     const body = (await req.json()) as CheckoutBody;

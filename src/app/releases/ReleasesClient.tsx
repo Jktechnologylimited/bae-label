@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Play } from "lucide-react";
 import PageHero from "@/components/sections/PageHero";
 import Select from "@/components/ui/Select";
 import Tabs from "@/components/ui/Tabs";
 import ReleaseCard from "@/components/cards/ReleaseCard";
+import MusicVideoCard from "@/components/cards/MusicVideoCard";
 import { StreamingButtonList } from "@/components/cards/StreamingLinks";
 import LabelStrip from "@/components/sections/LabelStrip";
 import Eyebrow from "@/components/ui/Eyebrow";
@@ -16,6 +17,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { LABELS } from "@/lib/data";
 import { Release } from "@/lib/types";
 import { LABEL_CLASSES, LABEL_SHORT } from "@/lib/labelStyle";
+import { getReleaseVideos, getStreamingLinks } from "@/lib/streamingLinks";
 
 const INCREMENT = 8;
 
@@ -26,7 +28,7 @@ const TYPE_TABS = [
   { key: "Single", label: "Singles" },
 ];
 
-export default function ReleasesClient({ releases: RELEASES }: { releases: Release[] }) {
+export default function ReleasesClient({ releases: RELEASES, search, artist }: { releases: Release[]; search: string; artist: string }) {
   const [type, setType] = useState("all");
   const [label, setLabel] = useState("all");
   const [sort, setSort] = useState("latest");
@@ -35,12 +37,19 @@ export default function ReleasesClient({ releases: RELEASES }: { releases: Relea
   const filtered = useMemo(() => {
     let list = RELEASES.filter((r) => (type === "all" ? true : r.type === type));
     if (label !== "all") list = list.filter((r) => r.label === label);
-    list = [...list].sort((a, b) => (sort === "latest" ? b.year - a.year : a.year - b.year));
-    return list;
-  }, [RELEASES, type, label, sort]);
+    const query = search.toLowerCase();
+    if (query) list = list.filter((r) => `${r.title} ${r.artist}`.toLowerCase().includes(query));
+    if (artist) list = list.filter((r) => r.artist.trim().toLowerCase() === artist.toLowerCase());
+    return list.sort((a, b) => (sort === "latest" ? b.year - a.year : a.year - b.year));
+  }, [RELEASES, type, label, sort, search, artist]);
 
-  const featured = RELEASES[0];
+  const latest = useMemo(() => [...RELEASES].sort((a, b) => b.year - a.year), [RELEASES]);
+  const featured = latest.find((release) => getStreamingLinks(release.streamingLinks).length > 0) ?? latest[0];
   const featuredCls = featured ? LABEL_CLASSES[featured.label] : null;
+  const featuredLinks = getStreamingLinks(featured?.streamingLinks);
+  const featuredTrackCount = featured?.trackCount ?? featured?.tracks.length ?? 0;
+  const browsingCatalog = !search && !artist;
+  const videos = useMemo(() => getReleaseVideos(RELEASES).slice(0, 5), [RELEASES]);
 
   return (
     <div className="bg-paper text-ink">
@@ -53,7 +62,7 @@ export default function ReleasesClient({ releases: RELEASES }: { releases: Relea
         tone="gold"
       />
 
-      <section id="catalog" className="mx-auto max-w-[1400px] px-6 pb-16 pt-6 lg:px-10">
+      <section id="catalog" className="mx-auto max-w-[1400px] scroll-mt-24 px-6 pb-16 pt-6 lg:px-10">
         <Tabs
           items={TYPE_TABS}
           active={type}
@@ -84,11 +93,19 @@ export default function ReleasesClient({ releases: RELEASES }: { releases: Relea
           />
         </div>
 
-        <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-onlight">Latest Releases</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-onlight">
+          <p className="font-semibold uppercase tracking-[0.18em]">
+            {search ? <>Results for &ldquo;{search}&rdquo;</> : artist ? `Releases by ${artist}` : "Releases"}
+          </p>
+          {!browsingCatalog && <Link href="/releases#catalog" className="font-semibold text-ink underline underline-offset-2">{search ? "Clear search" : "All releases"}</Link>}
+        </div>
+        {filtered.length === 0 && <p className="mt-4 text-sm text-muted-onlight">No releases match your search or filters.</p>}
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {filtered.slice(0, visibleCount).map((r, i) => (
             <motion.div
               key={r.id}
+              id={r.id}
+              className="min-w-0 scroll-mt-28"
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
@@ -109,7 +126,7 @@ export default function ReleasesClient({ releases: RELEASES }: { releases: Relea
       </section>
 
       {/* Featured release spotlight */}
-      {featured && (
+      {browsingCatalog && featured && (
       <section className="bg-ink py-6">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
           <div className="grid grid-cols-1 gap-8 border border-line bg-ink-soft p-6 sm:p-8 lg:grid-cols-[280px_1fr]">
@@ -126,28 +143,23 @@ export default function ReleasesClient({ releases: RELEASES }: { releases: Relea
                 <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-white ${featuredCls?.bg}`}>
                   {LABEL_SHORT[featured.label]}
                 </span>
-                <span>{featured.trackCount} Tracks · {featured.year}</span>
+                <span>{featuredTrackCount} {featuredTrackCount === 1 ? "Track" : "Tracks"} · {featured.year}</span>
               </div>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">{featured.blurb}</p>
-              {featured.streamingLinks && featured.streamingLinks.length > 0 ? (
-                <StreamingButtonList links={featured.streamingLinks} className="mt-5" />
+              {featuredLinks.length > 0 ? (
+                <StreamingButtonList links={featuredLinks} className="mt-5" />
               ) : (
-                <Button variant="gold" icon="none" className="mt-5">
-                  <Play className="size-3.5 fill-current" /> Listen Now
-                </Button>
+                <p className="mt-5 text-sm text-muted">Streaming links unavailable</p>
               )}
 
               <div className="mt-8 divide-y divide-line-soft border-t border-line-soft">
                 {featured.tracks.map((track, i) => (
-                  <div key={track.title} className="flex items-center justify-between gap-4 py-2.5">
+                  <div key={`${track.title}-${i}`} className="flex items-center justify-between gap-4 py-2.5">
                     <div className="flex items-center gap-3 text-sm text-paper/90">
                       <span className="w-5 text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
                       {track.title}
                     </div>
-                    <div className="flex items-center gap-4">
-                      <span className="text-xs text-muted">{track.duration}</span>
-                      <Play className="size-3.5 text-muted" />
-                    </div>
+                    <span className="text-xs text-muted">{track.duration}</span>
                   </div>
                 ))}
               </div>
@@ -158,25 +170,14 @@ export default function ReleasesClient({ releases: RELEASES }: { releases: Relea
       )}
 
       {/* Latest music videos */}
-      <section className="mx-auto max-w-[1400px] px-6 py-16 lg:px-10">
-        <SectionHeading eyebrow="Latest Music Videos" title="Watch Now" light action="View All Videos" actionHref="/media" />
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {RELEASES.slice(0, 5).map((r) => (
-            <div key={r.id} className="group cursor-pointer">
-              <div className="relative overflow-hidden">
-                <Placeholder tone={r.label} aspect="aspect-video" imageUrl={r.imageUrl} />
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex size-9 items-center justify-center rounded-full bg-white/90 text-ink transition-transform group-hover:scale-110">
-                    <Play className="size-3.5 translate-x-[1px] fill-current" />
-                  </span>
-                </span>
-              </div>
-              <p className="mt-2 truncate text-xs font-semibold uppercase tracking-tight text-ink">{r.title}</p>
-              <p className="truncate text-[11px] text-muted-onlight">{r.artist}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {browsingCatalog && videos.length > 0 && (
+        <section className="mx-auto max-w-[1400px] px-6 py-16 lg:px-10">
+          <SectionHeading eyebrow="Latest Music Videos" title="Watch Now" light action="View All Videos" actionHref="/media#videos" />
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {videos.map(({ release, url }) => <MusicVideoCard key={release.id} release={release} url={url} />)}
+          </div>
+        </section>
+      )}
 
       <LabelStrip />
     </div>

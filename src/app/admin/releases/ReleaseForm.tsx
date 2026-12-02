@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Save, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Loader2, Save, Plus, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { Release, ReleaseType, Track, StreamingLink, StreamingPlatform } from "@/lib/types";
 import { LABELS } from "@/lib/data";
 import ImageUpload from "@/components/admin/ImageUpload";
-import { STREAMING_META } from "@/components/brand/StreamingIcon";
-
-const STREAMING_PLATFORMS = Object.keys(STREAMING_META) as StreamingPlatform[];
+import { normalizeStreamingUrl, readStreamingLink, STREAMING_PLATFORMS, streamingPlatforms } from "@/lib/streamingLinks";
 
 const inputClass =
   "w-full border border-line bg-transparent px-3 py-2.5 text-sm text-paper placeholder:text-muted focus:outline-none focus:border-gold";
@@ -33,8 +31,12 @@ export default function ReleaseForm({ release }: { release?: Release }) {
   const [type, setType] = useState<ReleaseType>(release?.type ?? "Single");
   const [year, setYear] = useState(release?.year ?? new Date().getFullYear());
   const [blurb, setBlurb] = useState(release?.blurb ?? "");
-  const [tracks, setTracks] = useState<Track[]>(release?.tracks?.length ? release.tracks : [{ title: "", duration: "03:00" }]);
-  const [streamingLinks, setStreamingLinks] = useState<StreamingLink[]>(release?.streamingLinks ?? []);
+  const [tracks, setTracks] = useState<Track[]>(release?.tracks ?? [{ title: "", duration: "03:00" }]);
+  const [streamingLinks, setStreamingLinks] = useState<StreamingLink[]>(() =>
+    (Array.isArray(release?.streamingLinks) ? release.streamingLinks : [])
+      .map(readStreamingLink)
+      .filter((link) => link !== undefined)
+  );
   const [imageUrl, setImageUrl] = useState<string | undefined>(release?.imageUrl);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -53,9 +55,10 @@ export default function ReleaseForm({ release }: { release?: Release }) {
     setStreamingLinks((prev) => prev.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
   }
   function addStreamingLink() {
-    const used = new Set(streamingLinks.map((l) => l.platform));
-    const next = STREAMING_PLATFORMS.find((p) => !used.has(p)) ?? STREAMING_PLATFORMS[0];
-    setStreamingLinks((prev) => [...prev, { platform: next, url: "" }]);
+    setStreamingLinks((prev) => {
+      const next = streamingPlatforms.find((platform) => !prev.some((link) => link.platform === platform));
+      return next ? [...prev, { platform: next, url: "" }] : prev;
+    });
   }
   function removeStreamingLink(i: number) {
     setStreamingLinks((prev) => prev.filter((_, idx) => idx !== i));
@@ -64,12 +67,16 @@ export default function ReleaseForm({ release }: { release?: Release }) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!title || !artist || tracks.some((t) => !t.title)) {
+    if (!title.trim() || !artist.trim() || tracks.some((t) => !t.title.trim())) {
       setError("Title, artist and a title for every track are required.");
       return;
     }
     setLoading(true);
-    const payload = { title, artist, label, type, year: Number(year), blurb, tracks, trackCount: tracks.length, imageUrl, streamingLinks: streamingLinks.filter((l) => l.url.trim()) };
+    const payload = {
+      title: title.trim(), artist: artist.trim(), label, type, year, blurb, tracks,
+      trackCount: release && tracks.length === release.tracks.length ? release.trackCount ?? tracks.length : tracks.length,
+      imageUrl: imageUrl ?? "", streamingLinks,
+    };
     try {
       const res = await fetch(isEdit ? `/api/admin/releases/${release!.id}` : "/api/admin/releases", {
         method: isEdit ? "PATCH" : "POST",
@@ -158,46 +165,61 @@ export default function ReleaseForm({ release }: { release?: Release }) {
           <button
             type="button"
             onClick={addStreamingLink}
-            disabled={streamingLinks.length >= STREAMING_PLATFORMS.length}
+            disabled={streamingPlatforms.every((platform) => streamingLinks.some((link) => link.platform === platform))}
             className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-gold disabled:opacity-40"
           >
             <Plus className="size-3.5" /> Add Link
           </button>
         </div>
         <p className="mt-1 text-xs text-muted">
-          Paste the song&apos;s URL from each platform — these show up as icons on the release and on the site&apos;s
-          featured spotlight.
+          Paste a direct track, album or music video link. Add one link per platform and use the preview to check its destination.
         </p>
         <div className="mt-3 space-y-2">
-          {streamingLinks.map((link, i) => (
-            <div key={i} className="flex items-center gap-2 border border-line p-2.5">
-              <select
-                value={link.platform}
-                onChange={(e) => updateStreamingLink(i, { platform: e.target.value as StreamingPlatform })}
-                className={clsx(inputClass, "w-40 shrink-0")}
-              >
-                {STREAMING_PLATFORMS.map((p) => (
-                  <option key={p} value={p}>
-                    {STREAMING_META[p].label}
-                  </option>
-                ))}
-              </select>
-              <input
-                value={link.url}
-                onChange={(e) => updateStreamingLink(i, { url: e.target.value })}
-                placeholder="https://open.spotify.com/track/…"
-                className={clsx(inputClass, "flex-1")}
-              />
-              <button
-                type="button"
-                onClick={() => removeStreamingLink(i)}
-                aria-label="Remove streaming link"
-                className="shrink-0 text-muted hover:text-bigdrip"
-              >
-                <Trash2 className="size-4" />
-              </button>
-            </div>
-          ))}
+          {streamingLinks.map((link, i) => {
+            const { label, example } = STREAMING_PLATFORMS[link.platform];
+            const preview = normalizeStreamingUrl(link.platform, link.url);
+            return (
+              <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border border-line p-2.5 sm:grid-cols-[9rem_minmax(0,1fr)_auto_auto]">
+                <select
+                  value={link.platform}
+                  aria-label={`Platform for link ${i + 1}`}
+                  onChange={(e) => updateStreamingLink(i, { platform: e.target.value as StreamingPlatform })}
+                  className={clsx(inputClass, "col-span-3 sm:col-span-1")}
+                >
+                  {streamingPlatforms.map((p) => (
+                    <option key={p} value={p} disabled={p !== link.platform && streamingLinks.some((other) => other.platform === p)}>
+                      {STREAMING_PLATFORMS[p].label}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={link.url}
+                  onChange={(e) => updateStreamingLink(i, { url: e.target.value })}
+                  aria-label={`${label} URL`}
+                  aria-invalid={link.url.trim() !== "" && !preview}
+                  inputMode="url"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                  placeholder={example}
+                  className={inputClass}
+                />
+                <span className="size-5">
+                  {preview && <a href={preview} target="_blank" rel="noreferrer" aria-label={`Preview ${label} link`} title={`Preview ${label} link`} className="block text-muted hover:text-gold">
+                    <ExternalLink className="size-4" />
+                  </a>}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeStreamingLink(i)}
+                  aria-label="Remove streaming link"
+                  className="shrink-0 text-muted hover:text-bigdrip"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+            );
+          })}
           {streamingLinks.length === 0 && (
             <p className="border border-dashed border-line px-3 py-4 text-center text-xs text-muted">
               No streaming links yet — add one above.
@@ -206,7 +228,7 @@ export default function ReleaseForm({ release }: { release?: Release }) {
         </div>
       </div>
 
-      {error && <p className="text-sm font-medium text-bigdrip">{error}</p>}
+      {error && <p role="alert" className="text-sm font-medium text-bigdrip">{error}</p>}
 
       <button
         type="submit"

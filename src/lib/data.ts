@@ -101,7 +101,7 @@ export const RELEASES: Release[] = [
 export const EVENTS: BaeEvent[] = [
   {
     id: "e1", name: "BAE Summer Wave", day: "28", month: "JUN", fullDate: "Saturday, June 28, 2025", time: "Doors open 7:00 PM",
-    city: "Los Angeles, CA", venue: "The Novo", labels: ["bigdripuniverse", "ag20"], status: "upcoming",
+    city: "Los Angeles, CA", venue: "The Novo", labels: ["bigdripuniverse", "ag20"], status: "past",
     description: "A night of music, energy and culture as BAE brings together BigDripUniverse, AG20 and ElmayanaConcept for one unforgettable stage.",
     tiers: [
       { name: "Early Bird", price: 15000, fee: 1000, note: "Limited time offer" },
@@ -112,7 +112,7 @@ export const EVENTS: BaeEvent[] = [
   },
   {
     id: "e2", name: "AG20 Live in Lagos", day: "12", month: "JUL", fullDate: "Saturday, July 12, 2025", time: "Doors open 6:00 PM",
-    city: "Lagos, Nigeria", venue: "Eko Convention Centre", labels: ["ag20", "elmayanaconcept"], status: "upcoming",
+    city: "Lagos, Nigeria", venue: "Eko Convention Centre", labels: ["ag20", "elmayanaconcept"], status: "past",
     description: "AG20's biggest headline show yet, with support from ElmayanaConcept's rising roster.",
     imageUrl: "/images/ag20/ag20-live-lagos.png",
     tiers: [
@@ -122,8 +122,8 @@ export const EVENTS: BaeEvent[] = [
     ],
   },
   {
-    id: "e3", name: "ElmayanaConcept Live", day: "26", month: "AUG", fullDate: "Wednesday, August 26, 2025", time: "Doors open 7:30 PM",
-    city: "Houston, TX", venue: "Warehouse Live", labels: ["elmayanaconcept"], status: "upcoming",
+    id: "e3", name: "ElmayanaConcept Live", day: "26", month: "AUG", fullDate: "Tuesday, August 26, 2025", time: "Doors open 7:30 PM",
+    city: "Houston, TX", venue: "Warehouse Live", labels: ["elmayanaconcept"], status: "past",
     description: "An intimate showcase of ElmayanaConcept's full roster in one of Houston's most storied rooms.",
     tiers: [
       { name: "General Admission", price: 18000, fee: 1200, note: "Standing floor access" },
@@ -132,7 +132,7 @@ export const EVENTS: BaeEvent[] = [
   },
   {
     id: "e4", name: "BAE World Tour — London", day: "07", month: "SEP", fullDate: "Sunday, September 7, 2025", time: "Doors open 6:30 PM",
-    city: "London, UK", venue: "O2 Academy Brixton", labels: ["bigdripuniverse", "ag20", "elmayanaconcept"], status: "upcoming",
+    city: "London, UK", venue: "O2 Academy Brixton", labels: ["bigdripuniverse", "ag20", "elmayanaconcept"], status: "past",
     description: "The full BAE roster crosses the Atlantic for the first stop of the BAE World Tour.",
     tiers: [
       { name: "General Admission", price: 22000, fee: 1500, note: "Standing floor access" },
@@ -160,7 +160,7 @@ export const EVENTS: BaeEvent[] = [
     tiers: [],
   },
   {
-    id: "e8", name: "BAE Experience Miami", day: "05", month: "APR", fullDate: "Sunday, April 5, 2025", time: "Doors open 8:00 PM",
+    id: "e8", name: "BAE Experience Miami", day: "05", month: "APR", fullDate: "Saturday, April 5, 2025", time: "Doors open 8:00 PM",
     city: "Miami, FL", venue: "Rolling Loud Miami", labels: ["bigdripuniverse", "ag20", "elmayanaconcept"], status: "past",
     description: "BAE's takeover stage at Rolling Loud Miami, three labels back to back.",
     tiers: [],

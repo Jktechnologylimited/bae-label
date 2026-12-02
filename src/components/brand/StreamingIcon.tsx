@@ -1,16 +1,18 @@
 import clsx from "clsx";
 import { StreamingPlatform } from "@/lib/types";
+import SocialIcon from "./SocialIcon";
 
-export const STREAMING_META: Record<StreamingPlatform, { label: string; color: string }> = {
-  spotify: { label: "Spotify", color: "#1DB954" },
-  appleMusic: { label: "Apple Music", color: "#FA243C" },
-  youtubeMusic: { label: "YouTube Music", color: "#FF0000" },
-  audiomack: { label: "Audiomack", color: "#FFA200" },
-  boomplay: { label: "Boomplay", color: "#1AB4E2" },
-  soundcloud: { label: "SoundCloud", color: "#FF5500" },
+export const STREAMING_COLORS: Record<StreamingPlatform, string> = {
+  spotify: "#1DB954",
+  appleMusic: "#FA243C",
+  youtubeMusic: "#FF3838",
+  youtube: "#FF3838",
+  audiomack: "#FFA200",
+  boomplay: "#1AB4E2",
+  soundcloud: "#FF5500",
 };
 
-const paths: Record<StreamingPlatform, React.ReactNode> = {
+const paths: Record<Exclude<StreamingPlatform, "youtube">, React.ReactNode> = {
   spotify: (
     <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.5 14.4a.6.6 0 0 1-.8.2c-2.3-1.4-5.2-1.7-8.6-.9a.6.6 0 1 1-.3-1.2c3.7-.9 6.9-.5 9.5 1.1.3.2.4.6.2.8zm1.2-2.7a.8.8 0 0 1-1 .3c-2.6-1.6-6.5-2-9.6-1.1a.8.8 0 0 1-.5-1.5c3.5-1.1 7.9-.6 10.9 1.3.3.2.4.7.2 1zm.1-2.8c-3.1-1.9-8.3-2-11.3-1.1a1 1 0 1 1-.6-1.9c3.5-1 9.2-.9 12.8 1.3a1 1 0 0 1-1 1.7z" />
   ),
@@ -38,6 +40,8 @@ export default function StreamingIcon({
   platform: StreamingPlatform;
   className?: string;
 }) {
+  if (platform === "youtube") return <SocialIcon icon="youtube" className={className} />;
+
   return (
     <svg viewBox="0 0 24 24" className={clsx("size-4", className)} fill="currentColor" aria-hidden>
       {paths[platform]}

@@ -7,8 +7,9 @@ import Tabs from "@/components/ui/Tabs";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Placeholder from "@/components/ui/Placeholder";
 import NewsletterBand from "@/components/sections/NewsletterBand";
-import Button from "@/components/ui/Button";
-import { RELEASES, ARTISTS } from "@/lib/data";
+import ReleaseCard from "@/components/cards/ReleaseCard";
+import MusicVideoCard from "@/components/cards/MusicVideoCard";
+import type { Release } from "@/lib/types";
 
 const TABS = [
   { key: "all", label: "All Media", icon: LayoutGrid },
@@ -18,14 +19,6 @@ const TABS = [
   { key: "playlists", label: "Playlists", icon: ListMusic },
   { key: "podcasts", label: "Podcasts", icon: Mic },
   { key: "bts", label: "Behind the Scenes", icon: Clapperboard },
-];
-
-const VIDEOS = [
-  { title: "No Turning Back (Official Video)", by: "Ricochet · AG20", views: "2.1K views", when: "3 days ago", duration: "03:45", tone: "ag20" as const },
-  { title: "Different Life", by: "Nadia Cruz · ElmayanaConcept", views: "5.7K views", when: "1 week ago", duration: "02:58", tone: "elmayanaconcept" as const },
-  { title: "BigDripUniverse Cypher Vol. 2", by: "BigDripUniverse", views: "3.4K views", when: "2 weeks ago", duration: "04:12", tone: "bigdripuniverse" as const },
-  { title: "BAE Summer Wave Recap", by: "BAE", views: "8.9K views", when: "1 month ago", duration: "03:02", tone: "gold" as const },
-  { title: "Dreams (Visualizer)", by: "Alaya Rowe · AG20", views: "1.6K views", when: "1 month ago", duration: "02:31", tone: "ag20" as const },
 ];
 
 const PHOTO_ALBUMS = [
@@ -52,7 +45,7 @@ const PODCASTS = [
   { ep: "EP.07", title: "The Movement", desc: "Exploring music, business and the BAE mindset.", duration: "29:18" },
 ];
 
-export default function MediaClient() {
+export default function MediaClient({ audio, videos }: { audio: Release[]; videos: { release: Release; url: string }[] }) {
   const [tab, setTab] = useState("all");
   const show = (key: string) => tab === "all" || tab === key;
 
@@ -69,39 +62,39 @@ export default function MediaClient() {
         tone="elmayanaconcept"
       />
 
-      <section id="library" className="mx-auto max-w-[1400px] px-6 pt-8 lg:px-10">
-        <Tabs items={TABS} active={tab} onChange={setTab} />
+      <section id="library" className="mx-auto max-w-[1400px] scroll-mt-24 px-6 pt-8 lg:px-10">
+        <Tabs items={TABS} active={tab} onChange={setTab} label="Media categories" />
       </section>
 
       {show("videos") && (
+        <section id="videos" className="mx-auto max-w-[1400px] scroll-mt-24 px-6 py-12 lg:px-10">
+          <SectionHeading title="Videos" light />
+          {videos.length > 0 ? (
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {videos.map(({ release, url }) => <MusicVideoCard key={release.id} release={release} url={url} />)}
+            </div>
+          ) : (
+            <p className="mt-4 text-sm text-muted-onlight">No music videos are available yet.</p>
+          )}
+        </section>
+      )}
+
+      {show("audio") && (
         <section className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
-          <SectionHeading eyebrow="Latest Videos" title="Watch Now" light action="View All Videos" actionHref="#library" />
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {VIDEOS.map((v) => (
-              <div key={v.title} className="group cursor-pointer">
-                <div className="relative overflow-hidden">
-                  <Placeholder tone={v.tone} aspect="aspect-video" />
-                  <span className="absolute bottom-2 right-2 bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                    {v.duration}
-                  </span>
-                  <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex size-9 items-center justify-center rounded-full bg-white/90 text-ink transition-transform group-hover:scale-110">
-                      <Play className="size-3.5 translate-x-[1px] fill-current" />
-                    </span>
-                  </span>
-                </div>
-                <p className="mt-2 truncate text-xs font-semibold text-ink">{v.title}</p>
-                <p className="truncate text-[11px] text-muted-onlight">{v.by}</p>
-                <p className="truncate text-[11px] text-muted-onlight">{v.views} · {v.when}</p>
-              </div>
-            ))}
-          </div>
+          <SectionHeading title="Audio" light action="Browse Releases" actionHref="/releases" />
+          {audio.length > 0 ? (
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {audio.map((release) => <ReleaseCard key={release.id} release={release} light />)}
+            </div>
+          ) : (
+            <p className="mt-4 text-sm text-muted-onlight">No releases have streaming links yet.</p>
+          )}
         </section>
       )}
 
       {show("photos") && (
         <section className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
-          <SectionHeading eyebrow="Photo Gallery" title="Captured Moments" light action="View All Photos" actionHref="#library" />
+          <SectionHeading eyebrow="Photo Gallery" title="Captured Moments" light />
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-5">
             {PHOTO_ALBUMS.map((a, i) => (
               <div key={a.title} className={i === 0 ? "relative col-span-2 sm:col-span-2" : "relative"}>
@@ -118,10 +111,11 @@ export default function MediaClient() {
 
       {show("playlists") && (
         <section className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
-          <SectionHeading eyebrow="Featured Playlists" title="Press Play" light action="View All Playlists" actionHref="#library" />
+          <SectionHeading title="Playlists" light />
+          <p className="mt-3 text-sm text-muted-onlight">Playlist links are unavailable.</p>
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {PLAYLISTS.map((p) => (
-              <div key={p.title} className="group cursor-pointer">
+              <div key={p.title}>
                 <div className="relative">
                   <Placeholder tone="ink" aspect="aspect-square" pattern="grid" />
                   <span className="absolute bottom-2 left-2 bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
@@ -138,7 +132,8 @@ export default function MediaClient() {
 
       {show("podcasts") && (
         <section className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
-          <SectionHeading eyebrow="Podcasts & Audio Shows" title="Tune In" light action="View All Podcasts" actionHref="#library" />
+          <SectionHeading title="Podcasts & Audio Shows" light />
+          <p className="mt-3 text-sm text-muted-onlight">Episode links are unavailable.</p>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PODCASTS.map((p) => (
               <div key={p.title} className="flex gap-4 border border-black/10 bg-white p-4">
@@ -149,9 +144,7 @@ export default function MediaClient() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">{p.title}</p>
                   <p className="mt-1 line-clamp-2 text-xs text-muted-onlight">{p.desc}</p>
-                  <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-ink">
-                    <Play className="size-3 fill-current" /> {p.duration}
-                  </p>
+                  <p className="mt-2 text-[11px] text-muted-onlight">{p.duration}</p>
                 </div>
               </div>
             ))}
@@ -159,27 +152,23 @@ export default function MediaClient() {
         </section>
       )}
 
-      <section className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
-        <div className="flex flex-col items-start gap-5 border border-black/10 bg-paper-soft p-8 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center border border-black/15">
-              <Film className="size-5" />
-            </span>
-            <div>
-              <h3 className="font-display text-lg font-bold uppercase tracking-tight">Behind the Movement</h3>
-              <p className="mt-0.5 max-w-md text-sm text-muted-onlight">
-                Go behind the scenes with exclusive footage, raw moments and real stories from the BAE family.
-              </p>
+      {show("bts") && (
+        <section className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
+          <div className="border border-black/10 bg-paper-soft p-8">
+            <div className="flex items-center gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center border border-black/15">
+                <Film className="size-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-lg font-bold uppercase tracking-tight">Behind the Movement</h2>
+                <p className="mt-0.5 max-w-md text-sm text-muted-onlight">No behind-the-scenes videos are available yet.</p>
+              </div>
             </div>
           </div>
-          <Button variant="dark">Watch Behind the Scenes</Button>
-        </div>
-      </section>
+        </section>
+      )}
 
       <NewsletterBand title="Stay Connected" description="Get the latest videos, photos, drops and updates straight to your inbox." />
-
-      {/* silence unused import warnings by referencing data minimally */}
-      <span className="hidden">{RELEASES.length + ARTISTS.length}</span>
     </div>
   );
 }

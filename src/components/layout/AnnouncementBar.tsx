@@ -11,7 +11,7 @@ export default function AnnouncementBar() {
           <Link href="/contact" className="text-paper transition-colors hover:text-gold">
             Join the Movement
           </Link>
-          <div className="flex items-center gap-3 text-muted">
+          {SOCIAL_LINKS.length > 0 && <div className="flex items-center gap-3 text-muted">
             {SOCIAL_LINKS.map((s) => (
               <a
                 key={s.icon}
@@ -24,7 +24,7 @@ export default function AnnouncementBar() {
                 <SocialIcon icon={s.icon} />
               </a>
             ))}
-          </div>
+          </div>}
         </div>
       </div>
     </div>

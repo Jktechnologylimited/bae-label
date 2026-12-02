@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, MapPin, Play } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import clsx from "clsx";
 import Eyebrow from "@/components/ui/Eyebrow";
 import Placeholder from "@/components/ui/Placeholder";
 import { LABEL_CLASSES } from "@/lib/labelStyle";
 import { BaeEvent, Artist, Release } from "@/lib/types";
+import { getStreamingLinks } from "@/lib/streamingLinks";
+import { StreamingIconRow } from "@/components/cards/StreamingLinks";
 
 function Column({
   eyebrow,
@@ -60,7 +62,7 @@ export default function QuickHighlights({
   releases: Release[];
 }) {
   const featuredArtists = artists.slice(0, 5);
-  const latestReleases = releases.slice(0, 4);
+  const latestReleases = [...releases].sort((a, b) => b.year - a.year).slice(0, 4);
   const upcomingEvents = events.filter((e) => e.status === "upcoming").slice(0, 3);
 
   return (
@@ -86,21 +88,20 @@ export default function QuickHighlights({
           <Column eyebrow="Latest Releases" title="Fresh Off the Press" action="View All" actionHref="/releases" delay={0.08}>
             <div className="grid grid-cols-2 gap-3">
               {latestReleases.map((r) => (
-                <button key={r.id} className="group text-left">
-                  <div className="relative overflow-hidden">
-                    <Placeholder tone={r.label} aspect="aspect-square" pattern="grid" />
-                    <span className="absolute bottom-2 right-2 flex size-7 items-center justify-center rounded-full bg-gold text-gold-ink opacity-0 transition-opacity group-hover:opacity-100">
-                      <Play className="size-3 translate-x-[1px] fill-current" />
-                    </span>
-                  </div>
-                  <p className="mt-2 truncate text-xs font-semibold uppercase tracking-tight text-paper">{r.title}</p>
-                  <p className="truncate text-[11px] text-muted">{r.artist}</p>
-                </button>
+                <div key={r.id} className="min-w-0">
+                  <Link href={`/releases#${r.id}`} className="group block text-left">
+                    <Placeholder tone={r.label} aspect="aspect-square" pattern="grid" imageUrl={r.imageUrl} />
+                    <p className="mt-2 truncate text-xs font-semibold uppercase tracking-tight text-paper group-hover:text-gold">{r.title}</p>
+                    <p className="truncate text-[11px] text-muted">{r.artist}</p>
+                  </Link>
+                  <StreamingIconRow links={getStreamingLinks(r.streamingLinks)} className="mt-2" />
+                </div>
               ))}
             </div>
           </Column>
 
           <Column eyebrow="Upcoming Events" title="Don't Miss Out" action="View All" actionHref="/events" delay={0.16}>
+            {upcomingEvents.length === 0 && <p className="text-sm text-muted">No upcoming shows are listed.</p>}
             <div className="flex flex-col divide-y divide-line-soft border-y border-line-soft">
               {upcomingEvents.map((event) => {
                 const cls = LABEL_CLASSES[event.labels[0]];

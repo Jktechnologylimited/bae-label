@@ -6,13 +6,12 @@ import { Artist } from "@/lib/types";
 import { LABEL_CLASSES, LABEL_SHORT } from "@/lib/labelStyle";
 import { LABELS } from "@/lib/data";
 
-export default function ArtistCard({ artist, light = false }: { artist: Artist; light?: boolean }) {
+export default function ArtistCard({ artist, hasReleases, light = false }: { artist: Artist; hasReleases: boolean; light?: boolean }) {
   const cls = LABEL_CLASSES[artist.label];
   const labelName = LABELS.find((l) => l.slug === artist.label)?.name ?? artist.label;
 
   return (
-    <Link
-      href={`/artists#${artist.id}`}
+    <article
       className={clsx(
         "group block overflow-hidden border transition-colors",
         light ? "border-black/10 bg-white hover:border-black/30" : "border-line bg-ink-soft hover:border-line"
@@ -46,16 +45,20 @@ export default function ArtistCard({ artist, light = false }: { artist: Artist; 
         )}>
           {labelName}
         </p>
-        <span
-          className={clsx(
-            "mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em]",
-            light ? "text-ink" : "text-paper"
-          )}
-        >
-          View Profile
-          <ArrowRight className="size-3 transition-transform group-hover:translate-x-1" />
-        </span>
+        {hasReleases && (
+          <Link
+            href={`/releases?${new URLSearchParams({ artist: artist.name })}#catalog`}
+            aria-label={`Browse releases by ${artist.name}`}
+            className={clsx(
+              "mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] hover:underline",
+              light ? "text-ink" : "text-paper"
+            )}
+          >
+            Browse Releases
+            <ArrowRight className="size-3" />
+          </Link>
+        )}
       </div>
-    </Link>
+    </article>
   );
 }

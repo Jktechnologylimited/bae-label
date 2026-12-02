@@ -8,6 +8,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/culture",
 });
 
-export default function CulturePage() {
-  return <CultureClient />;
+export default async function CulturePage({ searchParams }: { searchParams: Promise<{ category?: string | string[] }> }) {
+  const { category } = await searchParams;
+  const initialCategory = typeof category === "string" ? category : "all";
+  return <CultureClient key={initialCategory} initialCategory={initialCategory} />;
 }

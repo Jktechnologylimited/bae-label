@@ -39,7 +39,7 @@ export default function Footer() {
               Three labels. One vision. Building the future of music and culture — BigDripUniverse, AG20 and
               ElmayanaConcept, together.
             </p>
-            <div className="mt-5 flex items-center gap-4 text-muted">
+            {SOCIAL_LINKS.length > 0 && <div className="mt-5 flex items-center gap-4 text-muted">
               {SOCIAL_LINKS.map((s) => (
                 <a
                   key={s.icon}
@@ -52,7 +52,7 @@ export default function Footer() {
                   <SocialIcon icon={s.icon} />
                 </a>
               ))}
-            </div>
+            </div>}
           </div>
 
           {FOOTER_COLUMNS.map((col) => (
@@ -70,14 +70,14 @@ export default function Footer() {
             </div>
           ))}
 
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Contact</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-paper/85">
-              {published(CONTACT_EMAIL) && <li>{CONTACT_EMAIL}</li>}
-              <li>+1 (234) 567-8900</li>
-              <li>Los Angeles, CA</li>
-            </ul>
-          </div>
+          {published(CONTACT_EMAIL) && (
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Contact</p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="mt-4 inline-block text-sm text-paper/85 transition-colors hover:text-gold">
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+          )}
         </div>
 
         <WorldDots className="pointer-events-none absolute bottom-6 right-6 hidden h-32 w-52 text-paper/10 lg:block" />

@@ -3,14 +3,27 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowLeft, Minus, Plus, ShieldCheck, Ticket as TicketIcon, RefreshCcw, ArrowLeftRight, Loader2, FlaskConical } from "lucide-react";
+import { ArrowLeft, Minus, Plus, ShieldCheck, Ticket as TicketIcon, RefreshCcw, Loader2, FlaskConical } from "lucide-react";
 import EventCard from "@/components/cards/EventCard";
 import Placeholder from "@/components/ui/Placeholder";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { formatNaira } from "@/lib/data";
+import { MAX_PER_TIER, MAX_TICKETS_PER_ORDER, MAX_TIER_LINES } from "@/lib/ticketing/amounts";
 import { BaeEvent } from "@/lib/types";
 
-export default function TicketsClient({ events, testMode }: { events: BaeEvent[]; testMode: boolean }) {
+function canAddTicket(quantity: number, totalTickets: number, totalTiers: number) {
+  return quantity < MAX_PER_TIER && totalTickets < MAX_TICKETS_PER_ORDER && (quantity > 0 || totalTiers < MAX_TIER_LINES);
+}
+
+export default function TicketsClient({
+  events,
+  testMode,
+  checkoutAvailable,
+}: {
+  events: BaeEvent[];
+  testMode: boolean;
+  checkoutAvailable: boolean;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const upcoming = events.filter((e) => e.status === "upcoming");
@@ -18,30 +31,40 @@ export default function TicketsClient({ events, testMode }: { events: BaeEvent[]
   const initial = upcoming.find((e) => e.id === preselected) ?? upcoming[0];
 
   const [selectedId, setSelectedId] = useState(initial?.id ?? upcoming[0]?.id);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [quantities, setQuantities] = useState(() => new Map<string, number>());
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
   const event = upcoming.find((e) => e.id === selectedId) ?? upcoming[0];
+  // Checkout uses the first match by name for events with duplicate tier names.
+  const tiers = event?.tiers.filter(
+    (tier, index, all) => all.findIndex((other) => other.name === tier.name) === index
+  ) ?? [];
 
-  function setQty(tierName: string, delta: number) {
-    setQuantities((prev) => {
-      const next = Math.max(0, (prev[tierName] ?? 0) + delta);
-      return { ...prev, [tierName]: next };
+  function setQty(tierName: string, delta: 1 | -1) {
+    setQuantities((current) => {
+      const quantity = current.get(tierName) ?? 0;
+      const totalTickets = [...current.values()].reduce((total, value) => total + value, 0);
+      if (delta > 0 && !canAddTicket(quantity, totalTickets, current.size)) return current;
+
+      const next = new Map(current);
+      const nextQuantity = quantity + delta;
+      if (nextQuantity > 0) next.set(tierName, nextQuantity);
+      else next.delete(tierName);
+      return next;
     });
   }
 
   // Cheap to compute each render (a handful of tiers) — no memoization needed,
   // and `event` is re-derived via .find() every render anyway.
   const summary = (() => {
-    if (!event) return { count: 0, subtotal: 0, fees: 0 };
     let count = 0;
     let subtotal = 0;
     let fees = 0;
-    for (const tier of event.tiers) {
-      const qty = quantities[tier.name] ?? 0;
+    for (const tier of tiers) {
+      const qty = quantities.get(tier.name) ?? 0;
       count += qty;
       subtotal += qty * tier.price;
       fees += qty * tier.fee;
@@ -50,13 +73,14 @@ export default function TicketsClient({ events, testMode }: { events: BaeEvent[]
   })();
 
   function selectEvent(id: string) {
+    if (id === event?.id) return;
     setSelectedId(id);
-    setQuantities({});
+    setQuantities(new Map());
     setCheckoutError(null);
   }
 
   async function handleCheckout() {
-    if (!event || summary.count === 0) return;
+    if (!checkoutAvailable || !event || summary.count === 0) return;
     if (!buyerName.trim() || !/^\S+@\S+\.\S+$/.test(buyerEmail)) {
       setCheckoutError("Enter your name and a valid email so we know where to send your tickets.");
       return;
@@ -64,9 +88,7 @@ export default function TicketsClient({ events, testMode }: { events: BaeEvent[]
     setCheckoutError(null);
     setCheckoutLoading(true);
     try {
-      const items = event.tiers
-        .filter((t) => (quantities[t.name] ?? 0) > 0)
-        .map((t) => ({ tierName: t.name, quantity: quantities[t.name] }));
+      const items = [...quantities].map(([tierName, quantity]) => ({ tierName, quantity }));
 
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -88,13 +110,10 @@ export default function TicketsClient({ events, testMode }: { events: BaeEvent[]
         <SectionHeading eyebrow="Choose a Show" title="Upcoming Events" light />
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {upcoming.map((e) => (
-            <button key={e.id} onClick={() => selectEvent(e.id)} className="text-left">
-              <div className={e.id === selectedId ? "ring-2 ring-ink ring-offset-2" : ""}>
-                <EventCard event={e} light />
-              </div>
-            </button>
+            <EventCard key={e.id} event={e} light onSelect={() => selectEvent(e.id)} selected={e.id === event?.id} />
           ))}
         </div>
+        {upcoming.length === 0 && <p className="mt-4 text-sm text-muted-onlight">There are no upcoming shows listed.</p>}
       </section>
 
       {event && (
@@ -138,7 +157,10 @@ export default function TicketsClient({ events, testMode }: { events: BaeEvent[]
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-onlight">
                 Select Your Tickets
               </h3>
-              {testMode && (
+              {tiers.length === 0 && (
+                <p className="mt-3 text-sm font-medium text-muted-onlight">No tickets are currently listed for this event.</p>
+              )}
+              {tiers.length > 0 && testMode && (
                 <div className="mt-3 flex items-center gap-2 border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-ink">
                   <FlaskConical className="size-3.5 shrink-0 text-gold-ink" />
                   <span>
@@ -147,36 +169,46 @@ export default function TicketsClient({ events, testMode }: { events: BaeEvent[]
                   </span>
                 </div>
               )}
+              {tiers.length > 0 && !checkoutAvailable && (
+                <p className="mt-3 text-sm font-medium text-muted-onlight">
+                  Online ticket checkout is temporarily unavailable.
+                </p>
+              )}
               <div className="mt-4 divide-y divide-black/10">
-                {event.tiers.map((tier) => (
-                  <div key={tier.name} className="flex items-center justify-between gap-4 py-4">
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{tier.name}</p>
-                      <p className="text-xs text-muted-onlight">{tier.note}</p>
-                      <p className="mt-1 text-sm font-bold text-ink">
-                        {formatNaira(tier.price)}
-                        <span className="ml-1 text-xs font-normal text-muted-onlight">+{formatNaira(tier.fee)} fee</span>
-                      </p>
+                {tiers.map((tier) => {
+                  const quantity = quantities.get(tier.name) ?? 0;
+                  return (
+                    <div key={tier.name} className="flex items-center justify-between gap-4 py-4">
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{tier.name}</p>
+                        <p className="text-xs text-muted-onlight">{tier.note}</p>
+                        <p className="mt-1 text-sm font-bold text-ink">
+                          {formatNaira(tier.price)}
+                          <span className="ml-1 text-xs font-normal text-muted-onlight">+{formatNaira(tier.fee)} fee</span>
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-3">
+                        <button
+                          onClick={() => setQty(tier.name, -1)}
+                          disabled={quantity === 0}
+                          aria-label={`Decrease ${tier.name}`}
+                          className="flex size-8 items-center justify-center border border-black/15 text-ink hover:border-ink disabled:pointer-events-none disabled:opacity-40"
+                        >
+                          <Minus className="size-3.5" />
+                        </button>
+                        <span className="w-4 text-center text-sm font-semibold">{quantity}</span>
+                        <button
+                          onClick={() => setQty(tier.name, 1)}
+                          disabled={!canAddTicket(quantity, summary.count, quantities.size)}
+                          aria-label={`Increase ${tier.name}`}
+                          className="flex size-8 items-center justify-center border border-black/15 text-ink hover:border-ink disabled:pointer-events-none disabled:opacity-40"
+                        >
+                          <Plus className="size-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <button
-                        onClick={() => setQty(tier.name, -1)}
-                        aria-label={`Decrease ${tier.name}`}
-                        className="flex size-8 items-center justify-center border border-black/15 text-ink hover:border-ink"
-                      >
-                        <Minus className="size-3.5" />
-                      </button>
-                      <span className="w-4 text-center text-sm font-semibold">{quantities[tier.name] ?? 0}</span>
-                      <button
-                        onClick={() => setQty(tier.name, 1)}
-                        aria-label={`Increase ${tier.name}`}
-                        className="flex size-8 items-center justify-center border border-black/15 text-ink hover:border-ink"
-                      >
-                        <Plus className="size-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {summary.count > 0 && (
@@ -221,44 +253,41 @@ export default function TicketsClient({ events, testMode }: { events: BaeEvent[]
 
               {checkoutError && <p className="mt-3 text-xs font-medium text-bigdrip">{checkoutError}</p>}
 
-              <button
-                onClick={handleCheckout}
-                disabled={summary.count === 0 || checkoutLoading}
-                className="mt-6 flex w-full items-center justify-center gap-2 bg-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:bg-gold hover:text-gold-ink disabled:pointer-events-none disabled:opacity-40"
-              >
-                {checkoutLoading && <Loader2 className="size-3.5 animate-spin" />}
-                Proceed to Checkout
-              </button>
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-muted-onlight">
-                <ShieldCheck className="size-3.5" /> Secure checkout powered by Paystack
-              </p>
-
-              <div className="mt-6 grid grid-cols-3 gap-3 border-t border-black/10 pt-6 text-center">
-                <div>
-                  <TicketIcon className="mx-auto size-4 text-ink" />
-                  <p className="mt-1.5 text-[10px] font-semibold uppercase leading-tight text-muted-onlight">
-                    Instant
-                    <br />
-                    Delivery
-                  </p>
-                </div>
-                <div>
-                  <ArrowLeftRight className="mx-auto size-4 text-ink" />
-                  <p className="mt-1.5 text-[10px] font-semibold uppercase leading-tight text-muted-onlight">
-                    Easy
-                    <br />
-                    Transfer
-                  </p>
-                </div>
-                <div>
-                  <RefreshCcw className="mx-auto size-4 text-ink" />
-                  <p className="mt-1.5 text-[10px] font-semibold uppercase leading-tight text-muted-onlight">
-                    Refund
-                    <br />
-                    Policy
-                  </p>
-                </div>
-              </div>
+              {tiers.length > 0 && (
+                <>
+                  <button
+                    onClick={handleCheckout}
+                    disabled={!checkoutAvailable || summary.count === 0 || checkoutLoading}
+                    className="mt-6 flex w-full items-center justify-center gap-2 bg-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:bg-gold hover:text-gold-ink disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    {checkoutLoading && <Loader2 className="size-3.5 animate-spin" />}
+                    Proceed to Checkout
+                  </button>
+                  {checkoutAvailable && !testMode && (
+                    <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-muted-onlight">
+                      <ShieldCheck className="size-3.5" /> Secure checkout powered by Paystack
+                    </p>
+                  )}
+                  <div className="mt-6 grid grid-cols-2 gap-3 border-t border-black/10 pt-6 text-center">
+                    <div>
+                      <TicketIcon className="mx-auto size-4 text-ink" />
+                      <p className="mt-1.5 text-[10px] font-semibold uppercase leading-tight text-muted-onlight">
+                        Instant
+                        <br />
+                        Delivery
+                      </p>
+                    </div>
+                    <div>
+                      <RefreshCcw className="mx-auto size-4 text-ink" />
+                      <p className="mt-1.5 text-[10px] font-semibold uppercase leading-tight text-muted-onlight">
+                        Refund
+                        <br />
+                        Policy
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
             </motion.div>
           </div>
         </section>

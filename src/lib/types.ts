@@ -28,7 +28,7 @@ export interface Track {
   duration: string;
 }
 
-export type StreamingPlatform = "spotify" | "appleMusic" | "youtubeMusic" | "audiomack" | "boomplay" | "soundcloud";
+export type StreamingPlatform = "spotify" | "appleMusic" | "youtubeMusic" | "youtube" | "audiomack" | "boomplay" | "soundcloud";
 
 export interface StreamingLink {
   platform: StreamingPlatform;

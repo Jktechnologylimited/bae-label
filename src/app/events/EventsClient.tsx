@@ -16,13 +16,14 @@ import { BaeEvent, LabelSlug } from "@/lib/types";
 export default function EventsClient({ events }: { events: BaeEvent[] }) {
   const [query, setQuery] = useState("");
   const [label, setLabel] = useState("all");
+  const search = query.trim().toLowerCase();
 
   const upcoming = useMemo(
     () =>
       events.filter((e) => e.status === "upcoming")
         .filter((e) => (label === "all" ? true : e.labels.includes(label as LabelSlug)))
-        .filter((e) => e.name.toLowerCase().includes(query.toLowerCase()) || e.city.toLowerCase().includes(query.toLowerCase())),
-    [events, query, label]
+        .filter((e) => [e.name, e.city, e.venue].some((value) => value.toLowerCase().includes(search))),
+    [events, search, label]
   );
   const past = events.filter((e) => e.status === "past");
 
@@ -46,8 +47,9 @@ export default function EventsClient({ events }: { events: BaeEvent[] }) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search events, artists, venues…"
-              aria-label="Search events, artists and venues"
+              type="search"
+              placeholder="Search upcoming events, cities, venues…"
+              aria-label="Search upcoming events by name, city or venue"
               className="w-full border border-black/15 bg-white py-3 pl-11 pr-4 text-sm focus:outline-none focus:border-ink"
             />
           </div>
@@ -102,7 +104,7 @@ export default function EventsClient({ events }: { events: BaeEvent[] }) {
         <SectionHeading eyebrow="Featured Venues" title="Where We Play" light />
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {VENUES.map((v) => (
-            <div key={v.name} className="group cursor-pointer">
+            <div key={v.name}>
               <Placeholder tone="ink" aspect="aspect-square" pattern="diagonal" />
               <p className="mt-2 truncate text-xs font-semibold text-ink">{v.name}</p>
               <p className="flex items-center gap-1 truncate text-[11px] text-muted-onlight">
@@ -114,7 +116,7 @@ export default function EventsClient({ events }: { events: BaeEvent[] }) {
         </div>
       </section>
 
-      <LabelStrip title="Browse Events by Label" />
+      <LabelStrip title="Explore Artists by Label" />
     </div>
   );
 }

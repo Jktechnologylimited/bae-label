@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, ExternalLink, LayoutGrid, Megaphone, Music, CalendarDays, Crown, TrendingUp, Newspaper } from "lucide-react";
+import { LayoutGrid, Megaphone, Music, CalendarDays, Crown, TrendingUp, Newspaper } from "lucide-react";
 import PageHero from "@/components/sections/PageHero";
 import Tabs from "@/components/ui/Tabs";
 import Select from "@/components/ui/Select";
@@ -31,8 +30,15 @@ export default function NewsClient({ news: NEWS }: { news: NewsPost[] }) {
   const [sort, setSort] = useState("latest");
 
   const filtered = useMemo(() => {
-    const base = tab === "all" ? NEWS : NEWS.filter((n) => n.category === tab);
-    return sort === "oldest" ? [...base].reverse() : base;
+    const base = NEWS.filter((post) => tab === "all" || post.category === tab);
+    const direction = sort === "oldest" ? 1 : -1;
+    return base.sort((a, b) => {
+      const first = Date.parse(a.date);
+      const second = Date.parse(b.date);
+      if (Number.isNaN(first)) return Number.isNaN(second) ? 0 : 1;
+      if (Number.isNaN(second)) return -1;
+      return direction * (first - second);
+    });
   }, [NEWS, tab, sort]);
 
   const categoryCounts = useMemo(() => {
@@ -41,7 +47,7 @@ export default function NewsClient({ news: NEWS }: { news: NewsPost[] }) {
     return counts;
   }, [NEWS]);
 
-  const featured = NEWS[0] as NewsPost | undefined;
+  const featured = tab === "all" && sort === "latest" ? filtered[0] : undefined;
   const rest = filtered.filter((n) => n.id !== featured?.id);
 
   return (
@@ -78,8 +84,8 @@ export default function NewsClient({ news: NEWS }: { news: NewsPost[] }) {
             {featured && (
             <>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-onlight">Featured News</p>
-            <Link href={`#${featured.id}`} className="group mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:items-center">
-              <Placeholder tone="gold" aspect="aspect-[16/10]" />
+            <article id={featured.id} className="mt-4 grid scroll-mt-28 grid-cols-1 gap-5 sm:grid-cols-2 sm:items-center">
+              <Placeholder tone="gold" aspect="aspect-[16/10]" imageUrl={featured.imageUrl} />
               <div>
                 <span className="inline-block bg-ink px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-paper">
                   {featured.category}
@@ -91,20 +97,17 @@ export default function NewsClient({ news: NEWS }: { news: NewsPost[] }) {
                 <p className="mt-3 text-xs text-muted-onlight">
                   {featured.date} · {featured.readTime}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
-                  Read More <ArrowRight className="size-3 transition-transform group-hover:translate-x-1" />
-                </span>
               </div>
-            </Link>
+            </article>
             </>
             )}
 
-            <p className="mt-12 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-onlight">Latest News</p>
+            <p className="mt-12 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-onlight">{sort === "latest" ? "Latest News" : "News Archive"}</p>
             <div className="mt-4 divide-y divide-black/10 border-t border-black/10">
               {rest.map((post) => (
                 <NewsRow key={post.id} post={post} />
               ))}
-              {rest.length === 0 && <p className="py-10 text-sm text-muted-onlight">No stories in this category yet.</p>}
+              {filtered.length === 0 && <p className="py-10 text-sm text-muted-onlight">No stories in this category yet.</p>}
             </div>
           </div>
 
@@ -143,7 +146,6 @@ export default function NewsClient({ news: NEWS }: { news: NewsPost[] }) {
                       <p className="line-clamp-2 text-xs font-semibold text-ink">{p.title}</p>
                       <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-onlight">
                         {p.source} · {p.date}
-                        <ExternalLink className="size-3 shrink-0" />
                       </p>
                     </div>
                   </li>
@@ -159,24 +161,21 @@ export default function NewsClient({ news: NEWS }: { news: NewsPost[] }) {
 
 function NewsRow({ post }: { post: NewsPost }) {
   return (
-    <Link href={`#${post.id}`} id={post.id} className="group flex gap-4 py-5">
+    <article id={post.id} className="flex scroll-mt-28 gap-4 py-5">
       <div className="w-28 shrink-0 sm:w-40">
-        <Placeholder tone="ink" aspect="aspect-[4/3]" />
+        <Placeholder tone="ink" aspect="aspect-[4/3]" imageUrl={post.imageUrl} />
       </div>
       <div className="min-w-0">
         <span className="inline-block text-[10px] font-bold uppercase tracking-[0.1em] text-muted-onlight">{post.category}</span>
-        <h3 className="mt-1 truncate font-display text-base font-bold uppercase tracking-tight text-ink sm:text-lg">
+        <h3 className="mt-1 font-display text-base font-bold uppercase tracking-tight text-ink sm:text-lg">
           {post.title}
         </h3>
-        <p className="mt-1 line-clamp-2 max-w-lg text-sm text-muted-onlight">{post.excerpt}</p>
+        <p className="mt-1 max-w-lg text-sm text-muted-onlight">{post.excerpt}</p>
         <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-onlight">
           <span>{post.date}</span>
           <span>{post.readTime}</span>
-          <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.08em] text-ink">
-            Read More <ArrowRight className="size-3 transition-transform group-hover:translate-x-1" />
-          </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

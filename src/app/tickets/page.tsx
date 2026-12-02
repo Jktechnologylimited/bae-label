@@ -9,6 +9,7 @@ import PageHero from "@/components/sections/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Accordion from "@/components/ui/Accordion";
 import { listEvents } from "@/lib/db/events";
+import { isDryRun } from "@/lib/ticketing/paystack";
 
 export const metadata: Metadata = pageMetadata({
   ...SEO_PAGES.tickets,
@@ -23,14 +24,14 @@ const TRUST = [
 
 const FAQS = [
   { question: "How do I receive my tickets?", answer: "Tickets are delivered instantly to the email address you use at checkout, along with a mobile-friendly QR code for entry." },
-  { question: "What is your refund policy?", answer: "Refunds are available up to 48 hours before an event. After that window, tickets can be transferred but not refunded." },
-  { question: "Can I transfer my tickets to someone else?", answer: "Yes — from your BAE account, open the ticket and choose Transfer, then enter the recipient's email address." },
+  { question: "What is your refund policy?", answer: "Refunds are available up to 48 hours before an event." },
   { question: "What time should I arrive?", answer: "Doors typically open one hour before the listed set time. Arriving early helps you avoid entry lines." },
 ];
 
 export default async function TicketsPage() {
   const events = await listEvents();
-  const testMode = !process.env.PAYSTACK_SECRET_KEY;
+  const testMode = isDryRun();
+  const checkoutAvailable = testMode || Boolean(process.env.PAYSTACK_SECRET_KEY);
   return (
     <div className="bg-paper text-ink">
       <PageHero
@@ -55,7 +56,7 @@ export default async function TicketsPage() {
       />
 
       <Suspense fallback={<CardGridSkeleton count={4} />}>
-        <TicketsClient events={events} testMode={testMode} />
+        <TicketsClient events={events} testMode={testMode} checkoutAvailable={checkoutAvailable} />
       </Suspense>
 
       <section className="mx-auto max-w-[1400px] px-6 pb-20 pt-4 lg:px-10">

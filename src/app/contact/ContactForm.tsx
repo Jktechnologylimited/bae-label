@@ -3,12 +3,16 @@
 import { useState } from "react";
 import { Send, Loader2, CheckCircle2 } from "lucide-react";
 
+const SEND_ERROR = "We couldn't send your message. Please try again later.";
+
 export default function ContactForm() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     setStatus("loading");
     try {
       const res = await fetch("/api/contact", {
@@ -16,12 +20,17 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error("failed");
-      setStatus("success");
-      setForm({ name: "", email: "", subject: "", message: "" });
+      if (res.ok) {
+        setStatus("success");
+        setForm({ name: "", email: "", subject: "", message: "" });
+        return;
+      }
+      const body = await res.json().catch(() => null);
+      setError(typeof body?.error === "string" ? body.error : SEND_ERROR);
     } catch {
-      setStatus("error");
+      setError(SEND_ERROR);
     }
+    setStatus("idle");
   }
 
   if (status === "success") {
@@ -90,8 +99,8 @@ export default function ContactForm() {
         </Field>
       </div>
 
-      {status === "error" && (
-        <p className="mt-4 text-xs font-medium text-bigdrip">Something went wrong. Please try again.</p>
+      {error && (
+        <p role="alert" className="mt-4 text-xs font-medium text-bigdrip">{error}</p>
       )}
 
       <button

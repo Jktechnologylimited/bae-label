@@ -121,6 +121,7 @@ export default function Header({ user }: { user: SafeUser | null }) {
                       <Link
                         key={label.slug}
                         href={`/artists?label=${label.slug}`}
+                        onClick={() => setLabelsOpen(false)}
                         className="flex items-center gap-3 px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-paper/90 transition-colors hover:bg-ink-elevated"
                       >
                         <span className={clsx("size-2 rounded-full", LABEL_CLASSES[label.slug].bg)} />
@@ -134,31 +135,49 @@ export default function Header({ user }: { user: SafeUser | null }) {
           </nav>
 
           {/* Right controls */}
-          <div className="flex items-center gap-1">
-            <div className="relative hidden sm:block">
+          <div className="relative flex items-center gap-1">
+            <div>
               <button
+                type="button"
                 onClick={() => setSearchOpen((v) => !v)}
                 aria-label="Search"
+                aria-expanded={searchOpen}
                 className="flex size-9 items-center justify-center text-paper transition-colors hover:text-gold"
               >
                 <Search className="size-4" />
               </button>
               <AnimatePresence>
                 {searchOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, width: 0 }}
-                    animate={{ opacity: 1, width: 260 }}
-                    exit={{ opacity: 0, width: 0 }}
-                    className="absolute right-0 top-full mt-2 overflow-hidden border border-line bg-ink-soft"
+                  <motion.form
+                    action="/artists#roster"
+                    role="search"
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setSearchOpen(false);
+                    }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="absolute right-0 top-full z-10 mt-2 w-60 border border-line bg-ink-soft p-2 sm:w-72"
                   >
                     <input
                       autoFocus
-                      type="text"
+                      type="search"
+                      name="q"
+                      required
+                      maxLength={120}
                       aria-label="Search artists and releases"
                       placeholder="Search artists, releases…"
-                      className="w-[260px] bg-transparent px-3 py-2.5 text-sm text-paper placeholder:text-muted focus:outline-none"
+                      className="w-full border border-line bg-transparent px-3 py-2.5 text-sm text-paper placeholder:text-muted focus:border-gold focus:outline-none"
                     />
-                  </motion.div>
+                    <div className="mt-2 flex gap-2">
+                      <button type="submit" className="flex-1 bg-gold px-2 py-2 text-xs font-semibold text-gold-ink">
+                        Find Artists
+                      </button>
+                      <button type="submit" formAction="/releases#catalog" className="flex-1 border border-line px-2 py-2 text-xs font-semibold text-paper hover:border-gold">
+                        Find Releases
+                      </button>
+                    </div>
+                  </motion.form>
                 )}
               </AnimatePresence>
             </div>
@@ -215,6 +234,7 @@ export default function Header({ user }: { user: SafeUser | null }) {
                   <Link
                     key={link.href}
                     href={link.href}
+                    onClick={() => setMobileOpen(false)}
                     className="border-b border-line-soft py-3.5 font-display text-lg font-bold uppercase tracking-tight text-paper"
                   >
                     {link.label}
@@ -225,6 +245,7 @@ export default function Header({ user }: { user: SafeUser | null }) {
                   <Link
                     key={label.slug}
                     href={`/artists?label=${label.slug}`}
+                    onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-3 border-b border-line-soft py-3 text-sm font-semibold uppercase tracking-[0.06em] text-paper/90"
                   >
                     <span className={clsx("size-2 rounded-full", LABEL_CLASSES[label.slug].bg)} />
@@ -235,12 +256,13 @@ export default function Header({ user }: { user: SafeUser | null }) {
               <div className="border-t border-line p-6 space-y-3">
                 <Link
                   href={user ? (user.role === "admin" ? "/admin" : "/account") : "/login"}
+                  onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-center gap-1.5 border border-line py-3 text-xs font-semibold uppercase tracking-[0.1em] text-paper"
                 >
                   <User className="size-4" />
                   {user ? (user.role === "admin" ? "Admin Dashboard" : "My Account") : "Sign In"}
                 </Link>
-                <Button href="/tickets" variant="gold" icon="ticket" className="w-full">
+                <Button href="/tickets" onClick={() => setMobileOpen(false)} variant="gold" icon="ticket" className="w-full">
                   Get Tickets
                 </Button>
               </div>

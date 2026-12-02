@@ -8,6 +8,7 @@ import {
   StreamingLink,
   Track,
 } from "@/lib/types";
+import { normalizeStreamingUrl, streamingPlatforms, STREAMING_PLATFORMS } from "./streamingLinks";
 
 /**
  * Runtime validation for admin write payloads.
@@ -33,15 +34,6 @@ const RELEASE_TYPES: ReleaseType[] = ["Album", "EP", "Single"];
 const NEWS_CATEGORIES: NewsPost["category"][] = ["Announcement", "Music", "Events", "Culture", "Industry", "Press"];
 const EVENT_STATUSES: BaeEvent["status"][] = ["upcoming", "past"];
 const ARTIST_STATUSES: Artist["status"][] = ["active", "new"];
-const STREAMING_PLATFORMS: StreamingLink["platform"][] = [
-  "spotify",
-  "appleMusic",
-  "youtubeMusic",
-  "audiomack",
-  "boomplay",
-  "soundcloud",
-];
-
 const MAX_TEXT = 20_000;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -161,25 +153,27 @@ const streamingLinkItem = (v: unknown): Check<StreamingLink> => {
   if (!isPlainObject(v)) return { ok: false, error: "must be an object." };
   const bad = unknownKey(v, ["platform", "url"]);
   if (bad) return { ok: false, error: `unknown field: ${bad}.` };
-  const platform = oneOf(v.platform, "platform", STREAMING_PLATFORMS);
+  const platform = oneOf(v.platform, "platform", streamingPlatforms);
   if (!platform.ok) return platform;
   const rawUrl = str(v.url, "url", 2_000);
   if (!rawUrl.ok) return rawUrl;
-  // Be forgiving about a missing scheme (admins often paste "open.spotify.com/…")
-  // but never store a non-http(s) link.
-  let url = rawUrl.value.trim();
-  if (url === "") return { ok: false, error: "url is required." };
-  if (!/^https?:\/\//i.test(url)) url = `https://${url.replace(/^\/+/, "")}`;
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return { ok: false, error: "url must be an http(s) link." };
-    }
-  } catch {
-    return { ok: false, error: "url is not a valid link." };
-  }
+  const url = normalizeStreamingUrl(platform.value, rawUrl.value);
+  const { label, example } = STREAMING_PLATFORMS[platform.value];
+  if (!url) return { ok: false, error: `Enter a direct ${label} link to the release, such as ${example}.` };
   return { ok: true, value: { platform: platform.value, url } };
 };
+
+function streamingLinks(value: unknown): Check<StreamingLink[]> {
+  const seen = new Set<StreamingLink["platform"]>();
+  return list(value, "streamingLinks", streamingPlatforms.length, (item) => {
+    const result = streamingLinkItem(item);
+    if (!result.ok) return result;
+    const { platform } = result.value;
+    if (seen.has(platform)) return { ok: false, error: `Use one link for ${STREAMING_PLATFORMS[platform].label}.` };
+    seen.add(platform);
+    return result;
+  });
+}
 
 export function pickReleasePatch(raw: unknown) {
   return pick<Omit<Release, "id">>(
@@ -194,7 +188,7 @@ export function pickReleasePatch(raw: unknown) {
       blurb: (v) => str(v, "blurb"),
       tracks: (v) => list(v, "tracks", 200, trackItem),
       imageUrl: (v) => imageUrl(v, "imageUrl"),
-      streamingLinks: (v) => list(v, "streamingLinks", 20, streamingLinkItem),
+      streamingLinks,
     },
     "release"
   );

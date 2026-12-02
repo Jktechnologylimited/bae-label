@@ -194,6 +194,11 @@ async function initSchema() {
       data JSONB NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+      email TEXT PRIMARY KEY,
+      subscribed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
     CREATE TABLE IF NOT EXISTS events (
       id TEXT PRIMARY KEY,
       data JSONB NOT NULL

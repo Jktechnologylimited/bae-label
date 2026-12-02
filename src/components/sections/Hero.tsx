@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { Users } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -8,13 +7,8 @@ import BaeMark from "@/components/brand/BaeMark";
 import SocialIcon from "@/components/brand/SocialIcon";
 import Placeholder from "@/components/ui/Placeholder";
 import { SOCIAL_LINKS } from "@/lib/nav";
-import clsx from "clsx";
-
-const SLIDES = 5;
 
 export default function Hero() {
-  const [slide, setSlide] = useState(0);
-
   return (
     <section className="relative overflow-hidden border-b border-line-soft">
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-10 px-6 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-10 lg:py-20">
@@ -48,7 +42,7 @@ export default function Hero() {
               Get Tickets
             </Button>
           </div>
-          <div className="mt-10">
+          {SOCIAL_LINKS.length > 0 && <div className="mt-10">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Follow BAE</p>
             <div className="mt-3 flex items-center gap-4">
               {SOCIAL_LINKS.map((s) => (
@@ -64,7 +58,7 @@ export default function Hero() {
                 </a>
               ))}
             </div>
-          </div>
+          </div>}
         </motion.div>
 
         <motion.div
@@ -77,19 +71,6 @@ export default function Hero() {
             <Placeholder tone="ink" icon={Users} aspect="aspect-auto h-full" pattern="diagonal" />
             <div className="absolute inset-0 flex items-center justify-center">
               <BaeMark size={200} animated className="text-paper drop-shadow-[0_0_40px_rgba(0,0,0,0.6)]" />
-            </div>
-            <div className="absolute bottom-4 right-4 flex items-center gap-1.5">
-              {Array.from({ length: SLIDES }).map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSlide(i)}
-                  aria-label={`Slide ${i + 1}`}
-                  className={clsx(
-                    "h-1.5 rounded-full transition-all",
-                    i === slide ? "w-6 bg-gold" : "w-1.5 bg-white/40 hover:bg-white/70"
-                  )}
-                />
-              ))}
             </div>
           </div>
         </motion.div>

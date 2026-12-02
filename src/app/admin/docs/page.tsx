@@ -155,21 +155,20 @@ export default function AdminDocsPage() {
                   body: "Add each track's title and duration. Click Add Track for more, the trash icon to remove one.",
                 },
                 {
-                  title: "Streaming Links — this is how songs show up on Spotify, Apple Music, etc.",
+                  title: "Streaming Links",
                   body: (
                     <>
-                      Pick a platform from the dropdown (Spotify, Apple Music, YouTube Music, Audiomack, Boomplay,
-                      SoundCloud) and paste that song&apos;s URL from the platform itself. Add one row per platform.
-                      These turn into clickable branded icons on the release everywhere it&apos;s shown, and full
-                      labeled buttons on the &ldquo;Featured Release&rdquo; spotlight on the public Releases page.
+                      Pick a platform and paste the direct link to the track or album. Add one row per platform
+                      and use the preview icon to check the destination. Select YouTube for music videos and
+                      YouTube Music for audio shared by that service. Saved links appear on the public release
+                      cards and under Audio or Videos on the Media page.
                     </>
                   ),
                 },
               ]}
             />
             <DocTip>
-              No streaming links added yet? The release still shows fine — it just falls back to a plain
-              &ldquo;Listen Now&rdquo; button instead of platform-specific ones.
+              Releases with no links display a streaming availability message. Add a link whenever the release goes live.
             </DocTip>
           </DocSection>
 

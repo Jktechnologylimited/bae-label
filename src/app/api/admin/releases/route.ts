@@ -21,7 +21,8 @@ export async function POST(req: NextRequest) {
 
   // `tracks` must be present (the releases page maps over it) but may be empty.
   const missing =
-    missingFields(picked.patch, ["title", "artist", "label", "type"]) ?? missingKeys(picked.patch, ["tracks"]);
+    missingFields(picked.patch, ["title", "artist", "label", "type"]) ??
+    missingKeys(picked.patch, ["tracks", "trackCount", "year", "blurb"]);
   if (missing) return NextResponse.json({ error: `${missing} is required.` }, { status: 400 });
 
   const release = await createRelease(picked.patch as Parameters<typeof createRelease>[0]);
