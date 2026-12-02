@@ -31,7 +31,7 @@ export default function ReleaseForm({ release }: { release?: Release }) {
   const [type, setType] = useState<ReleaseType>(release?.type ?? "Single");
   const [year, setYear] = useState(release?.year ?? new Date().getFullYear());
   const [blurb, setBlurb] = useState(release?.blurb ?? "");
-  const [tracks, setTracks] = useState<Track[]>(release?.tracks ?? [{ title: "", duration: "03:00" }]);
+  const [tracks, setTracks] = useState<Track[]>(release?.tracks ?? []);
   const [streamingLinks, setStreamingLinks] = useState<StreamingLink[]>(() =>
     (Array.isArray(release?.streamingLinks) ? release.streamingLinks : [])
       .map(readStreamingLink)
@@ -45,7 +45,7 @@ export default function ReleaseForm({ release }: { release?: Release }) {
     setTracks((prev) => prev.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
   }
   function addTrack() {
-    setTracks((prev) => [...prev, { title: "", duration: "03:00" }]);
+    setTracks((prev) => [...prev, { title: "", duration: "" }]);
   }
   function removeTrack(i: number) {
     setTracks((prev) => prev.filter((_, idx) => idx !== i));
@@ -67,14 +67,21 @@ export default function ReleaseForm({ release }: { release?: Release }) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!title.trim() || !artist.trim() || tracks.some((t) => !t.title.trim())) {
-      setError("Title, artist and a title for every track are required.");
+    if (!title.trim() || !artist.trim()) {
+      setError("Enter a release title and artist.");
+      return;
+    }
+    const tracklist = tracks
+      .map((track) => ({ title: track.title.trim(), duration: track.duration.trim() }))
+      .filter((track) => track.title || track.duration);
+    if (tracklist.some((track) => !track.title)) {
+      setError("Enter a title for each track with a duration, or remove the unfinished track.");
       return;
     }
     setLoading(true);
     const payload = {
-      title: title.trim(), artist: artist.trim(), label, type, year, blurb, tracks,
-      trackCount: release && tracks.length === release.tracks.length ? release.trackCount ?? tracks.length : tracks.length,
+      title: title.trim(), artist: artist.trim(), label, type, year, blurb, tracks: tracklist,
+      trackCount: release && tracklist.length === release.tracks.length ? release.trackCount ?? tracklist.length : tracklist.length,
       imageUrl: imageUrl ?? "", streamingLinks,
     };
     try {
@@ -130,7 +137,7 @@ export default function ReleaseForm({ release }: { release?: Release }) {
 
       <div>
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Tracklist</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Tracklist (optional)</p>
           <button type="button" onClick={addTrack} className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-gold">
             <Plus className="size-3.5" /> Add Track
           </button>

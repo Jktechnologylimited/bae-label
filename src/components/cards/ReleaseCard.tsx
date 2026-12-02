@@ -32,7 +32,7 @@ export default function ReleaseCard({ release, light = false }: { release: Relea
             {LABEL_SHORT[release.label]}
           </span>
           <span className={clsx("text-[11px]", light ? "text-muted-onlight" : "text-muted")}>
-            {trackCount} {trackCount === 1 ? "Track" : "Tracks"} · {release.year}
+            {trackCount > 0 && <>{trackCount} {trackCount === 1 ? "Track" : "Tracks"} · </>}{release.year}
           </span>
         </div>
         {links.length > 0 ? <StreamingIconRow links={links} className="mt-3" /> : (

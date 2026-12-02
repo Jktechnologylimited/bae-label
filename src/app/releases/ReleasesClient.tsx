@@ -143,7 +143,7 @@ export default function ReleasesClient({ releases: RELEASES, search, artist }: {
                 <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-white ${featuredCls?.bg}`}>
                   {LABEL_SHORT[featured.label]}
                 </span>
-                <span>{featuredTrackCount} {featuredTrackCount === 1 ? "Track" : "Tracks"} · {featured.year}</span>
+                <span>{featuredTrackCount > 0 && <>{featuredTrackCount} {featuredTrackCount === 1 ? "Track" : "Tracks"} · </>}{featured.year}</span>
               </div>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">{featured.blurb}</p>
               {featuredLinks.length > 0 ? (
@@ -152,7 +152,7 @@ export default function ReleasesClient({ releases: RELEASES, search, artist }: {
                 <p className="mt-5 text-sm text-muted">Streaming links unavailable</p>
               )}
 
-              <div className="mt-8 divide-y divide-line-soft border-t border-line-soft">
+              {featured.tracks.length > 0 && <div className="mt-8 divide-y divide-line-soft border-t border-line-soft">
                 {featured.tracks.map((track, i) => (
                   <div key={`${track.title}-${i}`} className="flex items-center justify-between gap-4 py-2.5">
                     <div className="flex items-center gap-3 text-sm text-paper/90">
@@ -162,7 +162,7 @@ export default function ReleasesClient({ releases: RELEASES, search, artist }: {
                     <span className="text-xs text-muted">{track.duration}</span>
                   </div>
                 ))}
-              </div>
+              </div>}
             </div>
           </div>
         </div>
