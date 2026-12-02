@@ -144,7 +144,7 @@ src/
       releases.ts               Release CRUD — /admin/releases
       news.ts                   News post CRUD — /admin/news
       settings.ts               Singleton site settings (WhatsApp widget config) — /admin/settings
-      seed.ts                  Bootstraps the default admin + seeds events/artists/releases/news once
+      seed.ts                  Bootstraps the default admin and seeds events, artists and news once
     ticketing/
       store.ts                 Order/Ticket CRUD — includes issueManualTicket() for admin-issued comp tickets
       paystack.ts, qr.ts, finalize.ts   Same as before

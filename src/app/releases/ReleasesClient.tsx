@@ -99,7 +99,11 @@ export default function ReleasesClient({ releases: RELEASES, search, artist }: {
           </p>
           {!browsingCatalog && <Link href="/releases#catalog" className="font-semibold text-ink underline underline-offset-2">{search ? "Clear search" : "All releases"}</Link>}
         </div>
-        {filtered.length === 0 && <p className="mt-4 text-sm text-muted-onlight">No releases match your search or filters.</p>}
+        {filtered.length === 0 && (
+          <p className="mt-4 text-sm text-muted-onlight">
+            {RELEASES.length === 0 ? "No releases have been published yet." : "No releases match your search or filters."}
+          </p>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {filtered.slice(0, visibleCount).map((r, i) => (
             <motion.div

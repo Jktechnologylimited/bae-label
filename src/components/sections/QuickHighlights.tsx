@@ -86,6 +86,7 @@ export default function QuickHighlights({
           </Column>
 
           <Column eyebrow="Latest Releases" title="Fresh Off the Press" action="View All" actionHref="/releases" delay={0.08}>
+            {latestReleases.length === 0 && <p className="text-sm text-muted">No releases yet.</p>}
             <div className="grid grid-cols-2 gap-3">
               {latestReleases.map((r) => (
                 <div key={r.id} className="min-w-0">

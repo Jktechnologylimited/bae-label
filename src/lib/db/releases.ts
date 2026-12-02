@@ -1,14 +1,21 @@
 import { query, newId } from "./pg";
 import { Release } from "@/lib/types";
 import { ensureSeeded } from "./seed";
+import { LEGACY_SAMPLE_RELEASES } from "./legacySampleReleases";
 
 interface Row {
   data: Release;
 }
 
+const legacySamples = JSON.stringify(Object.fromEntries(LEGACY_SAMPLE_RELEASES.map((release) => [release.id, release])));
+
 export async function listReleases(): Promise<Release[]> {
   await ensureSeeded();
-  const rows = await query<Row>(`SELECT data FROM releases ORDER BY id`);
+  // Compare the full JSONB record so an admin-edited sample stays in the catalog.
+  const rows = await query<Row>(
+    `SELECT data FROM releases WHERE data IS DISTINCT FROM ($1::jsonb -> id) ORDER BY id`,
+    [legacySamples]
+  );
   return rows.map((r) => r.data);
 }
 

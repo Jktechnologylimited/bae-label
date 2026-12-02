@@ -1,6 +1,6 @@
 import { query } from "./pg";
 import { createUser, listUsers } from "./users";
-import { EVENTS, ARTISTS, RELEASES, NEWS } from "@/lib/data";
+import { EVENTS, ARTISTS, NEWS } from "@/lib/data";
 
 let seededPromise: Promise<void> | undefined;
 
@@ -69,17 +69,16 @@ async function doSeed() {
   }
 
   // Seed the catalog content from what used to be the static EVENTS /
-  // ARTISTS / RELEASES / NEWS arrays — from here on, this content is
+  // ARTISTS / NEWS arrays — from here on, this content is
   // admin-managed via /admin/*, not hardcoded. Only runs once per table
   // (checked via a row-count probe), and ON CONFLICT DO NOTHING means a
   // second, concurrent seed attempt can never duplicate rows.
   await seedTable("events", EVENTS);
   await seedTable("artists", ARTISTS);
-  await seedTable("releases", RELEASES);
   await seedTable("news", NEWS);
 }
 
-async function seedTable(table: "events" | "artists" | "releases" | "news", rows: { id: string }[]) {
+async function seedTable(table: "events" | "artists" | "news", rows: { id: string }[]) {
   const existing = await query<{ id: string }>(`SELECT id FROM ${table} LIMIT 1`);
   if (existing.length > 0) return;
   for (const row of rows) {
