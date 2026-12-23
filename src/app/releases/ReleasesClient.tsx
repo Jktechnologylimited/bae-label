@@ -59,7 +59,7 @@ export default function ReleasesClient({ releases: RELEASES, search, artist }: {
         description="All the music. All the vibes. Explore our latest drops from across the BAE movement."
         primaryCta="Browse Releases"
         primaryHref="#catalog"
-        tone="gold"
+        showPlaceholder={false}
       />
 
       <section id="catalog" className="mx-auto max-w-[1400px] scroll-mt-24 px-6 pb-16 pt-6 lg:px-10">
